@@ -3,14 +3,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
-import { CircleHelp, History, LockKeyhole, ScanLine, ShieldCheck, X } from "lucide-react";
+import { CircleHelp, Download, History, LockKeyhole, ScanLine, ShieldCheck, X } from "lucide-react";
 import { useHistory } from "@/lib/use-history";
 import { localMode } from "@/lib/mode";
 
 // Static hosts serve complete HTML documents, without a Next.js routing server.
 export const AppLink = localMode ? "a" : Link;
 
-export function SiteNav({ current }: { current: "check" | "history" }) {
+export function SiteNav({ current }: { current: "check" | "history" | "download" }) {
   const count = useHistory().length;
   const dialog = useRef<HTMLDialogElement>(null);
   const history = current === "history";
@@ -21,6 +21,7 @@ export function SiteNav({ current }: { current: "check" | "history" }) {
         <span>PreClick <b>AI</b></span>
       </AppLink>
       <nav aria-label="Main">
+        <AppLink className="history-link" href="/download/" aria-current={current === "download" ? "page" : undefined}><Download />Download</AppLink>
         <button className="guide-button" type="button" onClick={() => dialog.current?.showModal()} aria-label="How it works">
           <CircleHelp /><span>How it works</span>
         </button>
