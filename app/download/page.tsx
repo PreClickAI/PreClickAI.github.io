@@ -1,33 +1,41 @@
 import Image from "next/image";
 import { SiteNav } from "@/components/site-nav";
 import { DownloadWin } from "@/components/download-win";
+import { IPhoneInstall } from "./iphone-install";
 import styles from "./download.module.css";
 
+function Preview({ platform }: { platform: string }) {
+  return <div className={styles.art} data-platform={platform}>
+    <div className={styles.prompt}>Check before you click.</div>
+    <div className={styles.window}>
+      <div className={styles.titlebar}>PreClick AI · {platform}</div>
+      <div className={styles.preview}>
+        <Image src="/mark-192.png" width={64} height={64} alt="" unoptimized />
+        <h2>Review a link or file</h2>
+        <div className={styles.field}>https://example.com</div>
+        <div className={styles.action}>Check link</div>
+        <div className={styles.result}>Review the source before opening.<small>Basic checks do not guarantee safety.</small></div>
+      </div>
+    </div>
+    <span className={styles.note}>Illustrative {platform} preview</span>
+  </div>;
+}
 export default function DownloadPage() {
-  return (
-    <>
-      <SiteNav current="download" />
-      <main className={styles.page}>
-        <div className={styles.art} aria-label="Illustrative PreClick desktop interface">
-          <div className={styles.prompt}>Check before you click.</div>
-          <div className={styles.window}>
-            <div className={styles.titlebar}><span>● ● ●</span> PreClick AI</div>
-            <div className={styles.preview}>
-              <Image src="/mark-192.png" width={64} height={64} alt="" unoptimized />
-              <h2>Review a link or file</h2>
-              <div className={styles.field}>https://example.com</div>
-              <div className={styles.action}>Check link</div>
-              <div className={styles.result}>Review the source before opening.<small>Basic checks do not guarantee safety.</small></div>
-            </div>
-          </div>
-          <span className={styles.note}>Illustrative app preview</span>
-        </div>
-        <section className={styles.copy}>
-          <h1>Download PreClick AI for desktop</h1>
-          <p>Review suspicious links and files before opening them. Bring PreClick to your Windows PC or Mac.</p>
-          <DownloadWin />
-        </section>
-      </main>
-    </>
-  );
+  return <>
+    <SiteNav current="download" />
+    <main className={styles.page}>
+      <section className={styles.platform}>
+        <Preview platform="Windows" />
+        <div className={styles.copy}><h1>Download PreClick AI for Windows</h1><p>Review suspicious links and files on your Windows PC.</p><DownloadWin platform="windows" /></div>
+      </section>
+      <section className={styles.platform}>
+        <div className={styles.copy}><h2>Download PreClick AI for Mac</h2><p>Native desktop preview for Intel and Apple Silicon Macs.</p><DownloadWin platform="mac" /></div>
+        <Preview platform="Mac" />
+      </section>
+      <section className={styles.platform}>
+        <Preview platform="iPhone" />
+        <div className={styles.copy}><h2>Get PreClick AI for iPhone</h2><p>Add the web app to your Home Screen. No App Store download required.</p><IPhoneInstall /></div>
+      </section>
+    </main>
+  </>;
 }
