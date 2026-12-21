@@ -31,7 +31,7 @@ async function countDownloads(signal: AbortSignal) {
   }
 }
 
-export function DownloadWin() {
+export function DownloadWin({ platform = "all" }: { platform?: "all" | "windows" | "mac" }) {
   const [mac, setMac] = useState("");
   const [macCount, setMacCount] = useState("…");
   const [count, setCount] = useState("…");
@@ -47,6 +47,7 @@ export function DownloadWin() {
   }, []);
   return (
     <aside className="download-win" aria-label="Desktop downloads">
+      {platform !== "mac" && <>
       <div className="download-bar">
         <a href={ready.installer ? releases + "/latest/download/" + packageName : releases}>
           <Monitor />{ready.installer ? "Download for Windows" : "Windows releases"}<Download />
@@ -59,11 +60,14 @@ export function DownloadWin() {
         <a href={releases + "/latest/download/PreClick-Windows.zip"}>Portable ZIP</a>
         <a href={"https://github.com/" + repo + "#ask-preclick-on-windows"}>Set up Ask PreClick</a>
       </div>
+      </>}
+      {platform !== "windows" && <>
       <div className="download-bar">
         <a href={mac || releases}><Monitor />{mac ? "Download for Mac" : "macOS releases (check availability)"}<Download /></a>
         <span>Downloads: <strong>{macCount}</strong></span>
       </div>
       <p>macOS 13+ · Intel &amp; Apple Silicon · Early version, not notarized · Basic filename and URL checks only</p>
+      </>}
     </aside>
   );
 }

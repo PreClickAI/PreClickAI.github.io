@@ -12,3 +12,17 @@
 .copy :global(.extra-downloads){display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
 .copy :global(.extra-downloads a){color:#fff;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:800px){.page{grid-template-columns:1fr;min-height:auto;gap:28px}.copy{grid-row:1}.art{min-height:0;aspect-ratio:1/1.05}.preview{padding:18px}.prompt{padding:18px}}
+
+.page{display:block}
+.platform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center;margin-bottom:80px}
+.copy h2{font-size:clamp(42px,5.8vw,82px);font-weight:500;line-height:1.04;letter-spacing:-.045em;margin:0 0 24px;color:#fff}
+.art[data-platform="Mac"]{background:linear-gradient(145deg,#9b8fd8,#c4d9ff)}
+.art[data-platform="iPhone"]{background:linear-gradient(145deg,#a4d5ff,#b6b6e5)}
+.art[data-platform="iPhone"] .window{width:66%;margin:18px auto 0;border:9px solid #e4eaf4;border-radius:36px}
+.art[data-platform="iPhone"] .preview{padding:16px}
+.install{background:#fafafa;color:#111;border:0;border-radius:999px;padding:15px 22px;font:inherit;font-weight:600;cursor:pointer}
+.installDialog{background:#171717;color:white;border:1px solid #555;border-radius:20px;padding:24px;width:min(90vw,440px);margin:auto;line-height:1.6}
+.installDialog::backdrop{background:#000a}
+.copy .installDialog h2{font-size:24px;letter-spacing:normal}
+.installDialog a,.installDialog button{display:inline-block;margin:10px 12px 0 0;padding:10px 16px;border-radius:20px;background:white;color:black;border:0;font:inherit;cursor:pointer}
+@media(max-width:800px){.platform{grid-template-columns:1fr;gap:28px;margin-bottom:56px}.platform .copy{grid-row:1}.art[data-platform="iPhone"] .window{width:80%}}
