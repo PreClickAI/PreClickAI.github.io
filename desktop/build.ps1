@@ -14,7 +14,8 @@ try {
     $icon.Write($bytes)
 } finally { $icon.Dispose() }
 $common = @('/nologo','/codepage:65001','/optimize+','/platform:anycpu',
-    '/reference:Microsoft.CSharp.dll', '/resource:desktop\Notice.xaml,Notice.xaml',
+    '/reference:Microsoft.CSharp.dll', '/reference:System.Net.Http.dll','/reference:System.Runtime.Serialization.dll',
+    '/resource:desktop\Notice.xaml,Notice.xaml','desktop\Updates.cs',
     "/reference:$framework\WPF\WindowsBase.dll",
     "/reference:$framework\WPF\PresentationCore.dll",
     "/reference:$framework\WPF\PresentationFramework.dll",
@@ -23,6 +24,9 @@ $common = @('/nologo','/codepage:65001','/optimize+','/platform:anycpu',
     '/win32icon:build\PreClick.ico', 'desktop\Checks.cs','desktop\App.cs','desktop\Startup.cs','desktop\Notices.cs')
 & $compiler /target:winexe /out:build\PreClick.exe @common
 if ($LASTEXITCODE -ne 0) { throw 'Desktop compile failed' }
+$appVersion = ([version](Get-Item 'build\PreClick.exe').VersionInfo.FileVersion).ToString(3)
+if (-not ((Get-Content -LiteralPath 'desktop\PreClick.iss' -First 1) -eq ('#define AppVersion "' + $appVersion + '"'))) { throw 'Setup version mismatch' }
+if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "windows-v$appVersion") { throw 'Release tag does not match version' }
 & $compiler /target:exe /main:PreClick.Tests /out:build\Checks.exe @common desktop\Tests.cs
 if ($LASTEXITCODE -ne 0) { throw 'Test compile failed' }
 & .\build\Checks.exe

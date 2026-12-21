@@ -15,7 +15,7 @@ namespace PreClick {
         }
         static void Render(MonitorWindow app, string name, bool dark) {
             app.Theme(dark);
-            RenderWindow(app.View, name, 675, 620);
+            RenderWindow(app.View, name, 675, 676);
         }
         static void RenderWindow(Window window, string name, int width, int height) {
             var root = (FrameworkElement)window.Content;
@@ -29,7 +29,23 @@ namespace PreClick {
             using(var output = File.Create(name)) png.Save(output);
         }
         [STAThread]
-        public static void Main() {
+        public static void Main(string[] args) {
+            if (Array.IndexOf(args, "--probe-updates") >= 0) {
+                Console.WriteLine("Installed version  " + Updates.Current);
+                Console.WriteLine("GitHub stable version  " + Updates.Latest(CancellationToken.None).GetAwaiter().GetResult());
+                return;
+            }
+            const string sampleRelease = "{\"tag_name\":\"windows-v1.10.0\",\"prerelease\":false,\"draft\":false,\"assets\":[{\"name\":\"PreClick-Setup.exe\",\"state\":\"uploaded\"}]}";
+            var latest = Updates.ReadVersion(System.Text.Encoding.UTF8.GetBytes(sampleRelease));
+            Expect(latest > new Version("1.2.0") && latest == new Version("1.10.0"), "Numeric release version comparison");
+            Expect(Updates.ReviewPage(latest) == "https://github.com/PreClickAI/PreClickAI.github.io/releases/tag/windows-v1.10.0", "Release page is restricted to PreClick AI");
+            foreach (var invalid in new[] { sampleRelease.Replace("false","true"), sampleRelease.Replace("uploaded","pending"),
+                sampleRelease.Replace("1.10.0","1.10.0-beta"), sampleRelease.Replace("1.10.0","../other"), sampleRelease.Replace("Setup","Other") }) {
+                bool rejected = false;
+                try { Updates.ReadVersion(System.Text.Encoding.UTF8.GetBytes(invalid)); }
+                catch (InvalidDataException) { rejected = true; }
+                Expect(rejected, "Ignore unpublished, malformed or incomplete release");
+            }
             var folder = Path.GetFullPath(Path.Combine("build","test-" + Guid.NewGuid().ToString("N")));
             Directory.CreateDirectory(folder);
             var prior = Path.Combine(folder, "existing.txt");
@@ -74,7 +90,18 @@ namespace PreClick {
             preference.Set(false);
             Expect(!preference.Enabled && Directory.GetFiles(scratch).Length == 0, "Opt-out removes the test shortcut");
             Expect(risk.Risk == 4 && Checks.Describe("demo.pdf",sample,32768,false).Risk == 5 && Checks.Describe("note.txt",sample,-1,true).Risk == 0, "Risk scale distinguishes threats and incomplete checks");
-            using (var app = new MonitorWindow(folder,preference)) {
+            var updates = new UpdatePreference(Path.Combine(folder,"settings"));
+            Expect(updates.Enabled, "Automatic updates check defaults on");
+            updates.Set(false);
+            Expect(!new UpdatePreference(Path.Combine(folder,"settings")).Enabled, "Opt-out survives a restart");
+            updates.Set(true);
+            using (var app = new MonitorWindow(folder,preference,updates)) {
+                app.ShowUpdate(Updates.Current, true);
+                Expect(((Button)app.View.FindName("ReviewUpdate")).Visibility == Visibility.Collapsed, "No update offered for same version");
+                app.ShowUpdate(new Version(1,0,0), false);
+                Expect(((DockPanel)app.View.FindName("UpdatePanel")).Visibility == Visibility.Collapsed, "No automatic downgrade");
+                app.ShowUpdate(new Version(Updates.Current.Major,Updates.Current.Minor+1,0), false);
+                Expect(((Button)app.View.FindName("ReviewUpdate")).Visibility == Visibility.Visible, "Stable update has a release link");
                 app.Start();
                 Expect(((TextBlock)app.View.FindName("State")).Text=="Watching Downloads", "Start");
                 app.Add(item ?? Checks.Describe("sample.txt",sample,1,false));
@@ -89,6 +116,7 @@ namespace PreClick {
                 RenderWindow(warning, "build/risk-light.png",424,345);
                 warning.Close();
                 app.Stop();
+                app.ShowUpdate(Updates.Current, true);
                 Expect(((TextBlock)app.View.FindName("State")).Text=="Monitoring paused", "Pause");
                 Render(app,"build/monitor-dark.png",true);
                 var darkWarning = notices.Create(risk.Name, risk);

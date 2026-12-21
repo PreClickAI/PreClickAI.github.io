@@ -46,4 +46,10 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" PreClick-Setup.exe PreClick-Windows.zip PreClick-Browser.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "PreClick AI for Windows ${GITHUB_REF_NAME#windows-}" \
-            --notes "Use PreClick-Setup.exe for per-user installation on Windows 10 or 11, or extract PreClick-Windows.zip for the portable version. Close any older copy first. The unsigned app offers optional minimized startup and warns after files arrive. It requests a Windows AMSI check up to 32 MiB when available. The optional PreClick-Browser.zip is a separate unpacked extension for Chrome or Edge. It can request a pause during suspicious transfers, but fast downloads can finish first. Its rating uses names and URLs only. Keep browser protections and antivirus enabled."
+            --notes-file - <<'NOTES'
+          **Windows updates** — Starting in v1.2.0, PreClick checks GitHub on launch and every 24 hours while running. Turn off automatic checks or use **Check for updates** anytime. No filenames or scan results are sent with update checks. You choose when to install.
+
+          **To upgrade**, close PreClick first. Run **PreClick-Setup.exe** for an installed copy or extract **PreClick-Windows.zip** into your portable folder. The Windows 10/11 app is unsigned. It offers optional minimized startup, warns after files arrive and requests a Windows AMSI check up to 32 MiB when available.
+
+          **PreClick-Browser.zip** is a separate optional extension for Chrome or Edge. It can request a pause during suspicious transfers, but fast downloads can finish first. Its rating uses names and URLs only. Keep browser protections and antivirus enabled.
+          NOTES

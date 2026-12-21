@@ -29,6 +29,11 @@ namespace PreClick {
         private readonly StackPanel rows;
         private readonly Forms.NotifyIcon tray = new Forms.NotifyIcon();
         private readonly Notices notices;
+        private readonly UpdatePreference updatePreference;
+        private readonly DispatcherTimer daily = new DispatcherTimer { Interval = TimeSpan.FromDays(1) };
+        private readonly System.Threading.CancellationTokenSource lifetime = new System.Threading.CancellationTokenSource();
+        private Version offered;
+        private bool checking;
         private readonly StartPreference preference;
         private FolderWatch watch;
         private bool? dark;
@@ -54,9 +59,10 @@ namespace PreClick {
             View.Resources["Accent"] = ColorOf(night ? "#B5B1FF" : "#4545CC");
             View.Resources["Alert"] = ColorOf(night ? "#FFBB97" : "#AE381F");
         }
-        public MonitorWindow(string dir, StartPreference startup = null) {
+        public MonitorWindow(string dir, StartPreference startup = null, UpdatePreference updateSettings = null) {
             folder = dir;
             preference = startup;
+            updatePreference = updateSettings;
             Assembly assembly = Assembly.GetExecutingAssembly();
             using (Stream s = assembly.GetManifestResourceStream("Window.xaml")) View = (Window)XamlReader.Load(s);
             BitmapImage brand = new BitmapImage();
@@ -70,6 +76,28 @@ namespace PreClick {
             View.Icon = brand;
             notices = new Notices(View, brand);
             Theme(DarkTheme());
+            Control<TextBlock>("AppVersion").Text = "v" + Updates.Current;
+            var auto = Control<CheckBox>("AutoCheck");
+            auto.IsChecked = updatePreference != null && updatePreference.Enabled;
+            auto.Click += delegate {
+                if (updatePreference == null) return;
+                try { updatePreference.Set(auto.IsChecked == true); }
+                catch {
+                    auto.IsChecked = updatePreference.Enabled;
+                    MessageBox.Show(View, "Could not save the update preference.", "PreClick AI");
+                    return;
+                }
+                if (auto.IsChecked == true) { daily.Start(); CheckForUpdate(false); }
+                else daily.Stop();
+            };
+            Control<Button>("UpdateCheck").Click += delegate { CheckForUpdate(true); };
+            daily.Tick += delegate { if (auto.IsChecked == true) CheckForUpdate(false); };
+            Control<Button>("ReviewUpdate").Click += delegate {
+                if (offered == null) return;
+                string uri = Updates.ReviewPage(offered);
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri) { UseShellExecute = true }); }
+                catch { MessageBox.Show(View, "Open " + uri + " in a browser to review this release.", "PreClick AI"); }
+            };
             rows = Control<StackPanel>("Results");
             Control<TextBlock>("Folder").Text = dir ?? "Downloads folder unavailable";
             Control<Button>("Pause").Click += delegate { if (watch == null) Start(); else Stop(); };
@@ -93,6 +121,40 @@ namespace PreClick {
                 catch { MessageBox.Show(View, "Visit https://preclickai.github.io/ in your browser.", "PreClick AI"); }
             };
             SystemEvents.UserPreferenceChanged += ThemeChanged;
+        }
+        internal void ShowUpdate(Version latest, bool manual) {
+            bool fresh = latest > Updates.Current;
+            bool notify = fresh && latest != offered;
+            offered = fresh ? latest : null;
+            Control<DockPanel>("UpdatePanel").Visibility = fresh || manual ? Visibility.Visible : Visibility.Collapsed;
+            Control<Button>("ReviewUpdate").Visibility = fresh ? Visibility.Visible : Visibility.Collapsed;
+            Control<TextBlock>("UpdateStatus").Text = fresh
+                ? "Version " + latest + " is available. Close PreClick before running the new installer."
+                : "You’re up to date. Installed version " + Updates.Current + ".";
+            if (notify && tray.Visible && View.WindowState == WindowState.Minimized)
+                tray.ShowBalloonTip(6000, "PreClick AI update available", "Open PreClick to review version " + latest + ".", Forms.ToolTipIcon.Info);
+        }
+        private async void CheckForUpdate(bool manual) {
+            if (checking || lifetime.IsCancellationRequested) return;
+            var button = Control<Button>("UpdateCheck");
+            checking = true;
+            button.Content = "Checking…";
+            button.IsEnabled = false;
+            try {
+                var latest = await Updates.Latest(lifetime.Token);
+                if (!lifetime.IsCancellationRequested && (manual || Control<CheckBox>("AutoCheck").IsChecked == true))
+                    ShowUpdate(latest, manual);
+            } catch (Exception) {
+                if (manual && !lifetime.IsCancellationRequested) {
+                    Control<DockPanel>("UpdatePanel").Visibility = Visibility.Visible;
+                    Control<TextBlock>("UpdateStatus").Text = offered == null ? "Couldn’t reach the release service. Try again later."
+                        : "Couldn’t refresh. Last known update was version " + offered + ".";
+                }
+            } finally {
+                checking = false;
+                button.Content = "Check for updates";
+                button.IsEnabled = true;
+            }
         }
         private void ThemeChanged(object sender, UserPreferenceChangedEventArgs e) {
             View.Dispatcher.BeginInvoke(new Action(delegate { Theme(DarkTheme()); }));
@@ -162,9 +224,18 @@ namespace PreClick {
             tray.Visible = true;
             Start();
             if (minimized && watch != null) View.WindowState = WindowState.Minimized;
+            View.Loaded += delegate {
+                if (Control<CheckBox>("AutoCheck").IsChecked == true) {
+                    daily.Start();
+                    CheckForUpdate(false);
+                }
+            };
             View.ShowDialog();
         }
         public void Dispose() {
+            daily.Stop();
+            lifetime.Cancel();
+            lifetime.Dispose();
             Stop();
             SystemEvents.UserPreferenceChanged -= ThemeChanged;
             tray.Visible = false;
@@ -179,7 +250,8 @@ namespace PreClick {
                 if (!first) { if (!minimized) MessageBox.Show("PreClick AI is already open. Check the taskbar.", "PreClick AI"); return; }
                 var startup = new StartPreference(Environment.GetFolderPath(Environment.SpecialFolder.Startup),
                     Assembly.GetExecutingAssembly().Location);
-                using (var app = new MonitorWindow(Downloads(), startup)) app.Run(minimized);
+                string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PreClick AI");
+                using (var app = new MonitorWindow(Downloads(), startup, new UpdatePreference(config))) app.Run(minimized);
             }
         }
     }
