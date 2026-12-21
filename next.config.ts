@@ -1,16 +1,20 @@
 import type { NextConfig } from "next";
 
+const pages = process.env.NEXT_PUBLIC_PAGES === "1";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Only .tsx pages are exported. The server's POST routes live in route.ts.
+  ...(pages ? {
+    output: "export",
+    trailingSlash: true,
+    pageExtensions: ["tsx"],
+    images: { unoptimized: true },
+  } : {
+    cacheComponents: true,
+    partialPrefetching: true,
+  }),
   turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+    rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
 };
 

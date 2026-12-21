@@ -6,12 +6,13 @@ import { LESSONS, lessonFor, type Lesson } from "@/lib/lessons";
 import type { Level, VerdictResult } from "@/lib/verdict";
 
 const STYLE: Record<Level, { label: string; icon: typeof ShieldCheck; text: string; bar: string; ring: string }> = {
-  safe: { label: "Looks safe", icon: ShieldCheck, text: "text-emerald-600 dark:text-emerald-400", bar: "bg-emerald-500", ring: "ring-emerald-500/30" },
+  safe: { label: "No flags found", icon: ShieldCheck, text: "text-emerald-700 dark:text-emerald-400", bar: "bg-emerald-500", ring: "ring-emerald-500/30" },
   suspicious: { label: "Suspicious", icon: ShieldAlert, text: "text-amber-600 dark:text-amber-400", bar: "bg-amber-500", ring: "ring-amber-500/30" },
   dangerous: { label: "Dangerous", icon: ShieldX, text: "text-red-600 dark:text-red-400", bar: "bg-red-500", ring: "ring-red-500/30" },
 };
 
 const SOURCE_NAMES: Record<string, string> = {
+  device: "On this device",
   heuristics: "Built-in checks",
   virustotal: "VirusTotal",
   safebrowsing: "Google Safe Browsing",
@@ -62,11 +63,11 @@ export function VerdictCard({ verdict, qr = false }: { verdict: VerdictResult; q
           <CardTitle className={`flex items-center gap-2 text-xl ${s.text}`}>
             <Icon className="size-6" /> {s.label}
           </CardTitle>
-          <Badge variant="secondary">Risk {verdict.score}/100</Badge>
+          <Badge variant="secondary">{verdict.level === "safe" ? "Limited check" : `Risk ${verdict.score}/100`}</Badge>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={`Risk score ${verdict.score} out of 100`}>
+        {verdict.level !== "safe" && <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={`Risk score ${verdict.score} out of 100`}>
           <div className={`h-full rounded-full ${s.bar}`} style={{ width: `${Math.max(verdict.score, 3)}%` }} />
-        </div>
+        </div>}
       </CardHeader>
       <CardContent className="space-y-4">
         <Alert>

@@ -1,0 +1,11 @@
+{
+  "name": "PreClick AI",
+  "short_name": "PreClick",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f5ff",
+  "icons": [
+    { "src": "/mark-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

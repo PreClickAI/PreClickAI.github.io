@@ -1,21 +1,17 @@
 "use client";
-import { useState } from "react";
-import { AlertCircle, Check, Copy, FileText, Image as ImageIcon, Link2, Loader2, MessageSquareText, Paperclip, QrCode } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
+
+import { useRef, useState } from "react";
+import { Tabs } from "@base-ui/react/tabs";
+import {
+  AlertCircle, ArrowRight, Check, Clipboard, Copy, FileText, Globe, Image as ImageIcon,
+  Link2, LoaderCircle, LockKeyhole, MessageSquareText, QrCode, ShieldCheck, UploadCloud, X,
+} from "lucide-react";
 import { VerdictCard } from "@/components/verdict-card";
 import { makeLabel, type HistoryKind } from "@/lib/history";
 import { classifyQrPayload, decodeQrFile, type QrKind } from "@/lib/qr";
 import { historyActions } from "@/lib/use-history";
+import { localMode } from "@/lib/mode";
 import type { VerdictResult } from "@/lib/verdict";
-
-type Tab = "url" | "text" | "image" | "file" | "qr";
 
 const TABS = [
   { key: "url", label: "Link", icon: Link2 },
@@ -24,161 +20,179 @@ const TABS = [
   { key: "image", label: "Screenshot", icon: ImageIcon },
   { key: "file", label: "File", icon: FileText },
 ] as const;
-
-const QR_KIND_NOTE: Record<QrKind, string> = {
-  url: "Web address",
-  text: "Plain text, not a web link",
-  wifi: "Wi-Fi network details, not a web link",
-  contact: "Contact card, not a web link",
-  other: "App action (call, text, email, payment...), not a web link",
+const QR_KIND: Record<QrKind, string> = { url: "Website", text: "Text", wifi: "Wi-Fi details", contact: "Contact", other: "App action" };
+const PROMPTS = {
+  url: "Website link", text: "Message or email", qr: "QR code image", image: "Screenshot", file: "File to check",
+};
+const ACTION = { url: "Check link", text: "Check message", qr: "Check QR code", image: "Check screenshot", file: "Check file" };
+const EXAMPLE = { url: "http://account.example/verify", text: "Urgent! Your account has been locked. Verify your identity immediately by sending us your verification code." };
+const PRIVACY = {
+  url: localMode ? "We check the link without opening it." : "We check the address without visiting the site.",
+  text: localMode ? "Your message stays in this browser." : "Remove any private information before checking.",
+  qr: "The QR image stays on this device. Links are never opened.",
+  image: localMode ? "Only English text in the image is checked, on your device." : "This image will be sent for AI analysis.",
+  file: localMode ? "Local name and header check only. Use antivirus for a full scan." : "Files stay in memory. Only a fingerprint is sent to VirusTotal.",
 };
 
-const size = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
-
-function FilePicker({ file, onPick, accept, hint }: { file: File | null; onPick: (f: File | null) => void; accept?: string; hint: string }) {
+function FilePicker({ value, pick, kind }: { value: File | null; pick: (file: File | null) => void; kind: "image" | "qr" | "file" }) {
+  const [over, setOver] = useState(false);
+  const isFile = kind === "file";
   return (
-    <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-8 text-center text-sm transition-colors hover:bg-muted/50">
-      <Paperclip className="size-6 text-muted-foreground" />
-      {file ? (
-        <span className="font-medium">{file.name} <span className="font-normal text-muted-foreground">({size(file.size)})</span></span>
-      ) : (
-        <span className="text-muted-foreground">{hint}</span>
-      )}
-      <input type="file" accept={accept} className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
+    <label className="picker" data-drag={over} onDragOver={e => { e.preventDefault(); setOver(true); }}
+      onDragLeave={() => setOver(false)} onDrop={e => {
+        e.preventDefault(); setOver(false); if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);
+      }}>
+      {value ? <FileText /> : <UploadCloud />}
+      <strong>{value ? value.name : "Choose " + (isFile ? "a file" : "an image") + " or drop it here"}</strong>
+      <small>{value ? `${(value.size / 1048576).toFixed(2)} MB · Select to replace`
+        : isFile ? `Up to ${localMode ? 500 : 20} MB` : "PNG, JPEG, WebP or GIF · Up to 5 MB"}</small>
+      <input type="file" className="sr-only" aria-label={PROMPTS[kind]}
+        accept={isFile ? undefined : "image/png,image/jpeg,image/webp,image/gif"}
+        onChange={e => { if (e.target.files?.[0]) pick(e.target.files[0]); e.target.value = ""; }} />
     </label>
   );
 }
 
 function QrDestination({ payload }: { payload: string }) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState("Copy");
   const { kind } = classifyQrPayload(payload);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(payload);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {}
-  }
   return (
-    <div className="rounded-lg border bg-muted/40 p-3 text-sm">
-      <p className="text-xs font-medium text-muted-foreground">Where this QR code leads (not opened) · {QR_KIND_NOTE[kind]}</p>
-      <p className="mt-1 break-all font-mono select-all">{payload}</p>
-      <Button variant="outline" size="sm" className="mt-2" onClick={copy}>
-        {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}
-      </Button>
+    <div className="destination">
+      <strong>QR content · {QR_KIND[kind]}</strong>
+      <p className="break-all font-mono select-all">{payload}</p>
+      <button type="button" onClick={async () => {
+        try { await navigator.clipboard.writeText(payload); setCopyState("Copied"); }
+        catch { setCopyState("Select the text to copy it"); }
+      }}>{copyState === "Copied" ? <Check /> : <Copy />}{copyState}</button>
     </div>
   );
 }
 
+async function post(path: string, data: FormData | object) {
+  const init = data instanceof FormData ? { body: data } : { body: JSON.stringify(data), headers: { "Content-Type": "application/json" } };
+  const response = await fetch("/api/analyze/" + path, { ...init, method: "POST" });
+  if (response.status === 413) throw new Error("That upload exceeds the server’s size limit.");
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Please try again.");
+  return result as VerdictResult;
+}
+
 export function CheckForm() {
-  const [tab, setTab] = useState<Tab>("url");
-  const [url, setUrl] = useState("");
-  const [text, setText] = useState("");
-  const [image, setImage] = useState<File | null>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [qr, setQr] = useState<File | null>(null);
-  const [qrPayload, setQrPayload] = useState<string | null>(null);
+  const [tab, setTab] = useState<HistoryKind>("url");
+  const [values, setValues] = useState({ url: "", text: "" });
+  const [files, setFiles] = useState<Record<"file" | "image" | "qr", File | null>>({ file: null, image: null, qr: null });
   const [context, setContext] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const [result, setResult] = useState<{ verdict: VerdictResult; fromQr: boolean } | null>(null);
+  const [payload, setPayload] = useState("");
+  const [result, setResult] = useState<VerdictResult | null>(null);
+  const output = useRef<HTMLDivElement>(null);
+  const isText = tab === "url" || tab === "text";
 
-  const empty = tab === "image" ? !image : tab === "file" ? !file : tab === "qr" ? !qr : !(tab === "url" ? url : text).trim();
-
-  async function post(path: string, init: RequestInit) {
-    const res = await fetch(`/api/analyze/${path}`, init);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
-    return data as VerdictResult;
+  function reset() {
+    setPayload(""); setError(""); setResult(null);
   }
-  const json = (body: object): RequestInit => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  function edit(key: "url" | "text", value: string) {
+    reset(); setValues(old => ({ ...old, [key]: value }));
+  }
+  function focusField(key: "url" | "text") {
+    document.getElementById(key)?.focus();
+  }
+  async function paste(key: "url" | "text") {
+    try { edit(key, await navigator.clipboard.readText()); }
+    catch { setError("Clipboard access is off. Paste directly into the field."); }
+    focusField(key);
+  }
 
   async function check() {
-    setBusy(true); setError(""); setResult(null);
-    const current = tab;
+    if (busy) return;
+    reset();
+    if (isText ? !values[tab].trim() : !files[tab]) {
+      if (isText) focusField(tab);
+      setError(isText ? (tab === "url" ? "Paste a web address to check." : "Paste a message to check.") : "Choose a file first.");
+      return;
+    }
+    setBusy("Checking…");
     try {
+      const local = localMode ? await import("@/lib/on-device") : null;
       let verdict: VerdictResult;
       let label: string;
-      if (current === "qr") {
-        // Decoded on this device; the picture is never uploaded. The address is only analyzed, never opened.
-        const payload = await decodeQrFile(qr!);
-        setQrPayload(payload);
-        const { kind: qrKind, value } = classifyQrPayload(payload);
-        const ctx = `Scanned from a QR code (decoded payload type: ${qrKind}). ${context}`.trim();
-        verdict = await post(qrKind === "url" ? "url" : "text", json(qrKind === "url" ? { url: value, context: ctx } : { text: value, context: ctx }));
-        label = payload;
-      } else if (current === "image" || current === "file") {
-        const f = (current === "image" ? image : file)!;
-        const form = new FormData();
-        form.set(current, f);
-        form.set("context", context);
-        verdict = await post(current, { method: "POST", body: form });
-        label = f.name;
+      if (tab === "qr") {
+        const raw = await decodeQrFile(files.qr!);
+        setPayload(raw);
+        const { kind, value } = classifyQrPayload(raw);
+        const type = kind === "url" ? "url" : "text";
+        label = kind === "url" ? value : QR_KIND[kind] + " QR code";
+        verdict = local ? local.checkWords(type, value)
+          : await post(type, { [type]: value, context: `QR code (${kind}). ${context}` });
+      } else if (tab === "image" || tab === "file") {
+        const file = files[tab]!;
+        label = file.name;
+        if (local) {
+          verdict = tab === "image" ? await local.checkScreenshot(file, setBusy) : await local.checkFile(file, setBusy);
+        } else {
+          const data = new FormData();
+          data.set(tab, file); data.set("context", context);
+          verdict = await post(tab, data);
+        }
       } else {
-        verdict = await post(current, json(current === "url" ? { url, context } : { text, context }));
-        label = current === "url" ? url : text;
+        label = values[tab].trim();
+        verdict = local ? local.checkWords(tab, label) : await post(tab, { [tab]: label, context });
       }
-      setResult({ verdict, fromQr: current === "qr" });
-      const kind: HistoryKind = current;
-      historyActions.add({ kind, label: makeLabel(kind, label), verdict });
+      setResult(verdict);
+      historyActions.add({ kind: tab, label: makeLabel(tab, label), verdict });
+      requestAnimationFrame(() => output.current?.scrollIntoView({ block: "nearest" }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Network error.");
+      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy("");
     }
-    setBusy(false);
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardContent className="space-y-4">
-          <Tabs value={tab} onValueChange={(v) => { setTab(v as Tab); setResult(null); setError(""); setQrPayload(null); }}>
-            <TabsList className="grid w-full grid-cols-5">
-              {TABS.map(({ key, label, icon: Icon }) => (
-                <TabsTrigger key={key} value={key}><Icon /> <span className="hidden sm:inline">{label}</span></TabsTrigger>
-              ))}
-            </TabsList>
-            <TabsContent value="url" className="pt-4">
-              <Label htmlFor="url" className="mb-2">Suspicious link</Label>
-              <Input id="url" placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
-              <p className="mt-2 text-xs text-muted-foreground">We analyze the address only. The link is never opened.</p>
-            </TabsContent>
-            <TabsContent value="text" className="pt-4">
-              <Label htmlFor="text" className="mb-2">Message or email</Label>
-              <Textarea id="text" rows={7} placeholder="Paste the message, including the sender's address or phone number" value={text} onChange={(e) => setText(e.target.value)} />
-            </TabsContent>
-            <TabsContent value="qr" className="space-y-3 pt-4">
-              <FilePicker file={qr} onPick={(f) => { setQr(f); setQrPayload(null); setResult(null); setError(""); }} accept="image/png,image/jpeg,image/webp,image/gif" hint="Choose a picture of a QR code (PNG, JPEG, WebP or GIF, up to 5 MB)" />
-              <p className="text-xs text-muted-foreground">The code is read on your device and the picture is never uploaded. We show you where it leads and check that address. We never open it.</p>
-              {qrPayload && <QrDestination payload={qrPayload} />}
-            </TabsContent>
-            <TabsContent value="image" className="pt-4">
-              <FilePicker file={image} onPick={setImage} accept="image/png,image/jpeg,image/webp,image/gif" hint="Choose a screenshot or photo (PNG, JPEG, WebP or GIF, up to 5 MB)" />
-            </TabsContent>
-            <TabsContent value="file" className="pt-4">
-              <FilePicker file={file} onPick={setFile} hint="Choose a file to check. It is never opened or saved." />
-            </TabsContent>
-          </Tabs>
-          <div>
-            <Label htmlFor="context" className="mb-2">How did you get it? <span className="font-normal text-muted-foreground">(optional)</span></Label>
-            <Textarea id="context" rows={2} placeholder="e.g. a text message from an unknown number" value={context} onChange={(e) => setContext(e.target.value)} />
-          </div>
-          <Button size="lg" className="w-full" disabled={busy || empty} onClick={check}>
-            {busy && <Loader2 className="animate-spin" />} {busy ? "Checking…" : "Check it"}
-          </Button>
-        </CardContent>
-      </Card>
-
-      {error && (
-        <Alert variant="destructive">
-          <AlertCircle />
-          <AlertTitle>Couldn&apos;t check that</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-      {busy && (
-        <Card><CardContent className="space-y-3"><Skeleton className="h-6 w-1/3" /><Skeleton className="h-2 w-full" /><Skeleton className="h-16 w-full" /></CardContent></Card>
-      )}
-      {result && <VerdictCard verdict={result.verdict} qr={result.fromQr} />}
+    <div className="scanner">
+      <form className="scan-panel" onSubmit={e => { e.preventDefault(); void check(); }} aria-busy={!!busy}>
+        <Tabs.Root value={tab} onValueChange={v => { if (!busy) { reset(); setTab(v as HistoryKind); } }}>
+          <Tabs.List className="scan-tabs" aria-label="Choose what to check">
+            {TABS.map(({ key, icon: Icon, label }) =>
+              <Tabs.Tab key={key} value={key} disabled={!!busy} className="scan-tab"><Icon /><span>{label}</span></Tabs.Tab>)}
+          </Tabs.List>
+          <fieldset disabled={!!busy} className="scan-body">
+            {TABS.map(({ key }) => key === tab && (
+              <Tabs.Panel value={key} key={key} className="scan-content">
+                {key === "url" || key === "text" ? <>
+                  <div className="field-heading">
+                    <label htmlFor={key}>{PROMPTS[key]}</label>
+                    <button type="button" className="example" onClick={() => { edit(key, EXAMPLE[key]); focusField(key); }}>Try an example <ArrowRight /></button>
+                  </div>
+                  <div className={key === "url" ? "entry address" : "entry message"}>
+                    {key === "url" ? <>
+                      <Globe aria-hidden="true" />
+                      <input id="url" type="text" inputMode="url" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+                        placeholder="Paste a link here…" value={values.url} onChange={e => edit("url", e.target.value)} />
+                    </> : <textarea id="text" rows={4} value={values.text} placeholder="Paste the message or email here…" onChange={e => edit("text", e.target.value)} />}
+                    {values[key] ? <button type="button" className="tool clear" aria-label="Clear" onClick={() => { edit(key, ""); focusField(key); }}><X /></button>
+                      : <button type="button" className="tool" onClick={() => paste(key)}><Clipboard /> Paste</button>}
+                  </div>
+                </> : <FilePicker value={files[key]} kind={key} pick={f => { reset(); setFiles({ ...files, [key]: f }); }} />}
+              </Tabs.Panel>
+            ))}
+            {!localMode && <details className="context">
+              <summary>Add context (optional)</summary>
+              <textarea aria-label="How did you get it?" value={context} placeholder="How did you get it?" rows={2} onChange={e => { reset(); setContext(e.target.value); }} />
+            </details>}
+            {error && <div role="alert" className="form-error"><AlertCircle />{error}</div>}
+            <button className="check-button" type="submit" disabled={!!busy} aria-live="polite">
+              {busy ? <LoaderCircle className="animate-spin" /> : <ShieldCheck />}{busy || ACTION[tab]}
+            </button>
+          </fieldset>
+        </Tabs.Root>
+      </form>
+      <p className="privacy"><LockKeyhole />{PRIVACY[tab]}</p>
+      <div ref={output} className="check-output" aria-live="polite">
+        {payload && <QrDestination payload={payload} />}
+        {result && <VerdictCard verdict={result} qr={tab === "qr"} />}
+      </div>
     </div>
   );
 }

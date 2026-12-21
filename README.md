@@ -1,28 +1,50 @@
-# PreClick
+# PreClick AI
 
-Check a suspicious link, message, screenshot or file *before* you click. Verdict: safe / suspicious / dangerous, with plain-English reasons.
+[Open PreClick](https://preclickai.github.io/) to look for common warning signs in links, messages, QR codes, screenshots, and files. Results are estimates. A clean result does not guarantee safety.
 
-## Setup
-Requires Node 20+.
-```
-npm install
-cp .env.example .env.local   # then add keys
-npm run dev                  # http://localhost:3000
+## GitHub Pages
+
+The public site runs its checks on your device. No accounts, API keys, or hosted database are needed. A push to `main` runs the tests and publishes the static site using GitHub Actions. Set the repository's Pages source to **GitHub Actions**.
+
+To build the same site locally with Node.js 24, run the following commands.
+
+```sh
+npm ci
 npm test
+npm run build:pages
 ```
 
-## API keys (all optional; missing ones disable that check)
-| Variable | Used for |
-|---|---|
-| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `AI_PROVIDER=openrouter`, `AI_TIMEOUT_MS` | Use OpenRouter instead of Anthropic for AI analysis (vision needs a vision-capable model) |
-| `ANTHROPIC_API_KEY` | Claude analysis of text, URLs and screenshots (screenshots need it) |
-| `SAFE_BROWSING_API_KEY` | Google Safe Browsing URL lookup |
-| `VIRUSTOTAL_API_KEY` | VirusTotal URL reports and file-hash lookup (file tab needs it) |
+Serve the generated `out/` folder at the root of a static HTTP server. The Pages build excludes the server routes, uses local fonts, and serves the Tesseract worker, OCR engine and English language data from the same site. To install PreClick on a phone, open it in your browser and choose **Add to Home Screen** or **Install**.
 
-## Privacy and safety
-- QR codes are decoded in your browser; the picture is never uploaded and the address inside is never opened.
-- History is saved only in your browser (localStorage): a short label plus the verdict, max 50 entries. Pasted messages are kept as a 120-character preview; images and files are never saved. Delete one or all on the History page.
-- URLs are analyzed as text and never fetched.
-- Images and files are held in memory only, never saved or executed. Only a file's SHA-256 goes to VirusTotal.
-- Rate limit is in-memory per server instance; use a shared store if you deploy multiple instances.
-- Results are likelihoods, not guarantees. AI-image detection is probabilistic.
+- **Links and messages** use built-in rules for suspicious wording and address patterns. The scanner never follows submitted links.
+- **QR codes** are decoded locally. Check the destination before visiting it.
+- **Screenshots** use English text recognition and the message rules. PreClick can miss small or blurry text and does not verify image authenticity.
+- **Files** up to 500 MiB are read in chunks to calculate SHA-256. Checks inspect the name and first 1 KiB. This version has no malware database or antivirus engine.
+- **History** keeps up to 50 results and short labels in this browser, including message previews and any links quoted in warnings. You can export or delete them on the History page. Original images and files are never saved in history.
+
+## Windows download monitor
+
+[Download the portable Windows app](https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Windows.zip), extract the ZIP and open `PreClick.exe`. Use Windows 10 or 11 with .NET Framework 4.8. The build is unsigned. Closing the window stops monitoring. No login, administrator access or startup service is needed.
+
+The app watches newly created or renamed files in the top level of the Windows Downloads folder. It skips temporary downloads and waits for active writers to finish. File type checks run locally. When available, the Windows antimalware interface (AMSI) receives file content up to 32 MiB. The installed provider controls its own settings. Results do not block downloads. See [the desktop guide](desktop/Readme.txt) for limitations.
+
+On Windows run `./desktop/build.ps1` from PowerShell to build and test against a temporary folder. The package is written to `build/PreClick-Windows.zip`. The Windows release workflow runs for tags starting with `windows-v`. The website requests GitHub's public release metadata to show ZIP downloads across published Windows releases, including repeat downloads. This request contains no check inputs.
+
+## Optional server version
+
+The original Next.js server version remains available for a server host. Run `npm run dev` locally or use `npm run build` followed by `npm start` in production. The server version sends submissions to its analysis routes and can call configured third parties. Check provider terms, privacy settings, and pricing before using these features.
+
+For local server development only, copy `.env.example` to `.env.local` beside `package.json` and add only the keys you want to use. Restart the server after changes. On a server host, use the project's private environment variables. Keep secrets out of source control, public assets, client code, and all `NEXT_PUBLIC_` variables. GitHub Pages has no runtime for private API keys.
+
+| Server variables | Feature |
+| --- | --- |
+| `AI_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Text, URL and screenshot analysis with a compatible model |
+| `ANTHROPIC_API_KEY` with `AI_PROVIDER` unset | Anthropic analysis |
+| `SAFE_BROWSING_API_KEY` | Google Safe Browsing URL checks |
+| `VIRUSTOTAL_API_KEY` | URL and file fingerprint reports |
+
+The server version accepts files up to 20 MiB, subject to hosting limits. It sends only the file fingerprint to VirusTotal. Its rate limiter is per server instance.
+
+## Credits
+
+Browser text recognition uses [Tesseract.js](https://github.com/naptha/tesseract.js) and [English data](https://github.com/tesseract-ocr/tessdata_fast) under Apache 2.0. The interface uses [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) under the SIL Open Font License.

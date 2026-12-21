@@ -1,20 +1,51 @@
 "use client";
+
 import Link from "next/link";
-import { History, ShieldCheck } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import Image from "next/image";
+import { useRef } from "react";
+import { CircleHelp, History, LockKeyhole, ScanLine, ShieldCheck, X } from "lucide-react";
 import { useHistory } from "@/lib/use-history";
+import { localMode } from "@/lib/mode";
+
+// Static hosts serve complete HTML documents, without a Next.js routing server.
+export const AppLink = localMode ? "a" : Link;
 
 export function SiteNav({ current }: { current: "check" | "history" }) {
   const count = useHistory().length;
-  const link = (active: boolean) => buttonVariants({ variant: active ? "secondary" : "ghost", size: "sm" });
+  const dialog = useRef<HTMLDialogElement>(null);
+  const history = current === "history";
   return (
-    <nav className="flex justify-center gap-1" aria-label="Main">
-      <Link href="/" className={link(current === "check")} aria-current={current === "check" ? "page" : undefined}>
-        <ShieldCheck /> Check
-      </Link>
-      <Link href="/history" className={link(current === "history")} aria-current={current === "history" ? "page" : undefined}>
-        <History /> History{count > 0 && <span className="ml-0.5 rounded-full bg-muted px-1.5 text-xs">{count}</span>}
-      </Link>
-    </nav>
+    <header className="masthead">
+      <AppLink className="brand" href="/" aria-label="PreClick AI home">
+        <Image src="/mark-192.png" width={42} height={42} alt="" unoptimized />
+        <span>PreClick <b>AI</b></span>
+      </AppLink>
+      <nav aria-label="Main">
+        <button className="guide-button" type="button" onClick={() => dialog.current?.showModal()} aria-label="How it works">
+          <CircleHelp /><span>How it works</span>
+        </button>
+        <AppLink className="history-link" href={history ? "/" : "/history/"}>
+          {history ? <><ScanLine />New check</> : <><History />History{count > 0 && <small>{count}</small>}</>}
+        </AppLink>
+      </nav>
+      <dialog ref={dialog} aria-labelledby="about-title" className="guide"
+        onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
+        <div>
+          <button type="button" aria-label="Close" className="close-guide" onClick={() => dialog.current?.close()}><X /></button>
+          <h2 id="about-title">How PreClick works</h2>
+          <h3><ScanLine /> Look for warning signs</h3>
+          <p>Choose what to check. PreClick looks for misleading addresses, suspicious wording and disguised file types. It never follows a link or runs a file.</p>
+          <h3><LockKeyhole /> Your privacy</h3>
+          <p>{localMode
+            ? "Checks run in this browser. Your files and messages stay on this device. Screenshot checks read English text only."
+            : "Checks use our server and may use connected analysis services. Avoid sharing personal information or passwords."}</p>
+          <p>History keeps up to 50 results and short labels here, including message previews. You can delete them in History.</p>
+          <h3><ShieldCheck /> Windows downloads</h3>
+          <p>The optional Windows app watches new files while open. The counter comes from GitHub and includes repeat downloads of the Windows ZIP. Opening this page does not count as a download.</p>
+          <h3><ShieldCheck /> Before you act</h3>
+          <p>A check can miss scams and malware. If you’re unsure, verify the request directly with the sender through a contact you already trust.</p>
+        </div>
+      </dialog>
+    </header>
   );
 }

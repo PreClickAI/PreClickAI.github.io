@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { AppLink } from "@/components/site-nav";
+import { History } from "lucide-react";
 import { ChevronDown, Download, FileText, Image as ImageIcon, Link2, MessageSquareText, QrCode, Trash2, type LucideIcon } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +15,7 @@ import type { Level } from "@/lib/verdict";
 
 const ICONS: Record<HistoryKind, LucideIcon> = { url: Link2, text: MessageSquareText, image: ImageIcon, file: FileText, qr: QrCode };
 const LEVEL: Record<Level, { label: string; cls: string }> = {
-  safe: { label: "Safe", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" },
+  safe: { label: "No flags", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" },
   suspicious: { label: "Suspicious", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
   dangerous: { label: "Dangerous", cls: "bg-red-500/15 text-red-700 dark:text-red-400" },
 };
@@ -37,10 +39,10 @@ function Row({ entry }: { entry: HistoryEntry }) {
         <div className="flex items-start gap-3">
           <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-label={kindLabel(entry.kind)} />
           <div className="min-w-0 flex-1">
-            <p className="break-all text-sm font-medium">{entry.label || "(empty)"}</p>
+            <p className="wrap-anywhere text-sm font-medium">{entry.label || "(empty)"}</p>
             <p className="text-xs text-muted-foreground">{kindLabel(entry.kind)} · {new Date(entry.at).toLocaleString()}</p>
           </div>
-          <Badge className={lv.cls}>{lv.label} · {entry.verdict.score}</Badge>
+          <Badge className={lv.cls}>{lv.label}</Badge>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setOpen(!open)} aria-expanded={open}>
@@ -67,7 +69,10 @@ export function HistoryList() {
     return (
       <Card>
         <CardContent className="py-10 text-center text-sm text-muted-foreground">
-          Nothing here yet. Checks you run are saved on this device so you can review them later.
+          <History className="mx-auto mb-4 size-12 rounded-2xl bg-muted p-3 text-primary" />
+          <h2 className="mb-2 text-lg font-bold text-foreground">No checks yet</h2>
+          <p>Your results will appear here after your first check.</p>
+          <AppLink href="/" className="mt-5 inline-block font-bold text-primary hover:underline">Run a check →</AppLink>
         </CardContent>
       </Card>
     );
