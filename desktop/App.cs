@@ -29,6 +29,7 @@ namespace PreClick {
         private readonly StackPanel rows;
         private readonly Forms.NotifyIcon tray = new Forms.NotifyIcon();
         private readonly Notices notices;
+        private readonly Assistant assistant;
         private readonly UpdatePreference updatePreference;
         private readonly DispatcherTimer daily = new DispatcherTimer { Interval = TimeSpan.FromDays(1) };
         private readonly System.Threading.CancellationTokenSource lifetime = new System.Threading.CancellationTokenSource();
@@ -59,7 +60,7 @@ namespace PreClick {
             View.Resources["Accent"] = ColorOf(night ? "#B5B1FF" : "#4545CC");
             View.Resources["Alert"] = ColorOf(night ? "#FFBB97" : "#AE381F");
         }
-        public MonitorWindow(string dir, StartPreference startup = null, UpdatePreference updateSettings = null) {
+        public MonitorWindow(string dir, StartPreference startup = null, UpdatePreference updateSettings = null, AiSettings ai = null) {
             folder = dir;
             preference = startup;
             updatePreference = updateSettings;
@@ -76,6 +77,8 @@ namespace PreClick {
             View.Icon = brand;
             notices = new Notices(View, brand);
             Theme(DarkTheme());
+            View.Height = Math.Min(View.Height, Math.Max(View.MinHeight,SystemParameters.WorkArea.Height - 12));
+            if (ai != null) assistant = new Assistant(View, ai);
             Control<TextBlock>("AppVersion").Text = "v" + Updates.Current;
             var auto = Control<CheckBox>("AutoCheck");
             auto.IsChecked = updatePreference != null && updatePreference.Enabled;
@@ -218,6 +221,7 @@ namespace PreClick {
             tray.DoubleClick += delegate { View.WindowState = WindowState.Normal; View.Activate(); };
             var menu = new Forms.ContextMenuStrip();
             menu.Items.Add("Show PreClick AI", null, delegate { View.WindowState = WindowState.Normal; View.Activate(); });
+            if (assistant != null) assistant.AddToTray(menu);
             menu.Items.Add("Pause or resume checks", null, delegate { if (watch == null) Start(); else Stop(); });
             menu.Items.Add("Exit", null, delegate { View.Close(); });
             tray.ContextMenuStrip = menu;
@@ -233,6 +237,7 @@ namespace PreClick {
             View.ShowDialog();
         }
         public void Dispose() {
+            if (assistant != null) assistant.Dispose();
             daily.Stop();
             lifetime.Cancel();
             lifetime.Dispose();
@@ -251,7 +256,7 @@ namespace PreClick {
                 var startup = new StartPreference(Environment.GetFolderPath(Environment.SpecialFolder.Startup),
                     Assembly.GetExecutingAssembly().Location);
                 string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PreClick AI");
-                using (var app = new MonitorWindow(Downloads(), startup, new UpdatePreference(config))) app.Run(minimized);
+                using (var app = new MonitorWindow(Downloads(), startup, new UpdatePreference(config), new AiSettings(config))) app.Run(minimized);
             }
         }
     }

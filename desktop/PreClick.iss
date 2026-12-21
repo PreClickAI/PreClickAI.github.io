@@ -1,4 +1,4 @@
-#define AppVersion "1.2.0"
+#define AppVersion "1.3.0"
 [Setup]
 AppId=PreClickAI.Windows
 AppName=PreClick AI
@@ -43,6 +43,10 @@ Name: "{userstartup}\PreClick AI"; Filename: "{app}\PreClick.exe"; Parameters: "
 
 [Run]
 Filename: "{app}\PreClick.exe"; Description: "Open PreClick AI and check new downloads"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: files; Name: "{localappdata}\PreClick AI\workers-ai.bin"
+Type: files; Name: "{localappdata}\PreClick AI\assistant-hotkey.on"
 
 [Code]
 function NoStartupLink: Boolean;

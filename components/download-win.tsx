@@ -53,6 +53,7 @@ export function DownloadWin() {
       <div className="extra-downloads">
         <a href={ready.browser ? releases + "/latest/download/PreClick-Browser.zip" : releases}>Chrome &amp; Edge extension</a>
         <a href={releases + "/latest/download/PreClick-Windows.zip"}>Portable ZIP</a>
+        <a href={"https://github.com/" + repo + "#ask-preclick-on-windows"}>Set up Ask PreClick</a>
       </div>
     </aside>
   );

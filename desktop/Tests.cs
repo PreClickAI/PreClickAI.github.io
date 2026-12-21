@@ -8,14 +8,14 @@ using System.Windows.Media.Imaging;
 using System.Windows.Controls;
 
 namespace PreClick {
-    internal static class Tests {
+    internal static partial class Tests {
         static void Expect(bool ok, string note) {
             if (!ok) throw new Exception("Failed test: " + note);
             Console.WriteLine("OK  " + note);
         }
         static void Render(MonitorWindow app, string name, bool dark) {
             app.Theme(dark);
-            RenderWindow(app.View, name, 675, 676);
+            RenderWindow(app.View, name, 675, 713);
         }
         static void RenderWindow(Window window, string name, int width, int height) {
             var root = (FrameworkElement)window.Content;
@@ -96,6 +96,7 @@ namespace PreClick {
             Expect(!new UpdatePreference(Path.Combine(folder,"settings")).Enabled, "Opt-out survives a restart");
             updates.Set(true);
             using (var app = new MonitorWindow(folder,preference,updates)) {
+                AssistantChecks(app,Path.Combine(folder,"assistant"));
                 app.ShowUpdate(Updates.Current, true);
                 Expect(((Button)app.View.FindName("ReviewUpdate")).Visibility == Visibility.Collapsed, "No update offered for same version");
                 app.ShowUpdate(new Version(1,0,0), false);

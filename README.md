@@ -34,6 +34,16 @@ The app watches newly created or renamed files in the top level of the Windows D
 
 On Windows run `./desktop/build.ps1` from PowerShell to build and test against a temporary folder. The portable package is written to `build/PreClick-Windows.zip`. The release workflow uses Inno Setup on an isolated Windows runner to build and test the installer for tags starting with `windows-v`. The website requests public release metadata to show installer and portable ZIP downloads across Windows releases, including repeats. This excludes the extension and sends no check inputs.
 
+### Ask PreClick on Windows
+
+1. Open PreClick AI v1.3.0 or newer and enable **Ctrl + Alt + P**. You can also right-click its icon in the Windows tray, sometimes under the up arrow.
+2. Highlight suspicious text in another app and press **Ctrl + Alt + P**. When Windows cannot read a selection, drag a box around the words or press **Esc** to cancel. You can also use **Ask PreClick** from the tray to paste text or snip a region. The shortcut works while PreClick is minimized.
+3. Review the text. Windows recognizes words in the selected area locally using an installed OCR language pack. The risk meter uses local rules and works without a key. Check the source independently even if the meter finds nothing.
+4. For an AI explanation, open **AI settings** and follow [Cloudflare’s Workers AI REST setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/). Use the account ID and a dedicated Workers AI token scoped to that account. Choose **Save on this PC**. The [Workers Free plan](https://developers.cloudflare.com/workers-ai/platform/pricing/) has a daily allowance. No server or website key is required.
+5. Remove personal details and check for OCR mistakes before choosing **Send text to Cloudflare AI**. Only the reviewed text and a safety prompt go to Workers AI. The screen image stays on the device. AI explanations can be wrong. The score always comes from local checks.
+
+The app does not monitor the clipboard, save screenshots or store assistant history. Windows protects the saved token under the current user account. **Forget key** removes the local copy. Revoke unused tokens in Cloudflare. The optional browser extension is independent of this feature.
+
 ## Optional server version
 
 The original Next.js server version remains available for a server host. Run `npm run dev` locally or use `npm run build` followed by `npm start` in production. The server version sends submissions to its analysis routes and can call configured third parties. Check provider terms, privacy settings, and pricing before using these features.
