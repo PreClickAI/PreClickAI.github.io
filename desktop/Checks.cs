@@ -9,6 +9,20 @@ namespace PreClick {
         public readonly string Name, Status, Detail;
         public readonly bool Warning;
 
+        // Ordinal warning levels. A missing scan has no score.
+        public int Risk {
+            get {
+                switch (Status) {
+                    case "Threat detected": return 5;
+                    case "Blocked by policy": return 4;
+                    case "Disguised file": return 4;
+                    case "Double extension": return 4;
+                    case "Review first": return 3;
+                    default: return 0;
+                }
+            }
+        }
+
         public Finding(string name, string status, string detail, bool warning) {
             Name = name.Replace('\u202e', '?').Replace('\u202d', '?');
             Status = status;
@@ -100,6 +114,7 @@ namespace PreClick {
             public DateTime LastChange = DateTime.UtcNow;
             public int Attempts;
         }
+        private readonly Action<string> checking;
         private readonly Dictionary<string, Pending> pending = new Dictionary<string, Pending>(StringComparer.OrdinalIgnoreCase);
         private readonly FileSystemWatcher watcher;
         private readonly Timer timer;
@@ -107,8 +122,9 @@ namespace PreClick {
         private volatile bool disposed;
         private int processing;
 
-        public FolderWatch(string folder, Action<Finding> reportResult) {
+        public FolderWatch(string folder, Action<Finding> reportResult, Action<string> onChecking = null) {
             report = reportResult;
+            checking = onChecking;
             watcher = new FileSystemWatcher(folder);
             watcher.IncludeSubdirectories = false;
             watcher.NotifyFilter = NotifyFilters.FileName | NotifyFilters.Size | NotifyFilters.LastWrite;
@@ -149,7 +165,10 @@ namespace PreClick {
                         if (!pending.TryGetValue(path, out item) || (DateTime.UtcNow - item.LastChange).TotalSeconds < 2) continue;
                         pending.Remove(path);
                     }
-                    try { Report(Checks.Inspect(path)); }
+                    try {
+                        if (checking != null && item.Attempts == 0) checking(Path.GetFileName(path));
+                        Report(Checks.Inspect(path));
+                    }
                     catch (FileNotFoundException) { }
                     catch (DirectoryNotFoundException) { }
                     catch (IOException) {

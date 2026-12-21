@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PreClick AI" Width="690" MinWidth="550" Height="620" MinHeight="540"
+        Title="PreClick AI" Width="690" MinWidth="550" Height="670" MinHeight="600"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
         Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
@@ -56,6 +56,7 @@
         </DockPanel>
         <Border Height="1" Background="{DynamicResource Line}" Margin="0,16,0,13"/>
         <TextBlock Name="Hint" Foreground="{DynamicResource Muted}" FontSize="13" Text="New files are checked while this window is open or minimized. Closing it stops monitoring."/>
+        <CheckBox Name="Startup" Foreground="{DynamicResource Ink}" FontSize="14" FontWeight="SemiBold" Margin="0,13,0,0" VerticalContentAlignment="Center" Content="Start minimized when I sign in to Windows"/>
       </StackPanel>
     </Border>
     <DockPanel Grid.Row="2" Margin="2,19,0,12">

@@ -28,6 +28,8 @@ namespace PreClick {
         private readonly string folder;
         private readonly StackPanel rows;
         private readonly Forms.NotifyIcon tray = new Forms.NotifyIcon();
+        private readonly Notices notices;
+        private readonly StartPreference preference;
         private FolderWatch watch;
         private bool? dark;
         private int generation;
@@ -52,8 +54,9 @@ namespace PreClick {
             View.Resources["Accent"] = ColorOf(night ? "#B5B1FF" : "#4545CC");
             View.Resources["Alert"] = ColorOf(night ? "#FFBB97" : "#AE381F");
         }
-        public MonitorWindow(string dir) {
+        public MonitorWindow(string dir, StartPreference startup = null) {
             folder = dir;
+            preference = startup;
             Assembly assembly = Assembly.GetExecutingAssembly();
             using (Stream s = assembly.GetManifestResourceStream("Window.xaml")) View = (Window)XamlReader.Load(s);
             BitmapImage brand = new BitmapImage();
@@ -65,10 +68,22 @@ namespace PreClick {
             }
             Control<Image>("Logo").Source = brand;
             View.Icon = brand;
+            notices = new Notices(View, brand);
             Theme(DarkTheme());
             rows = Control<StackPanel>("Results");
             Control<TextBlock>("Folder").Text = dir ?? "Downloads folder unavailable";
             Control<Button>("Pause").Click += delegate { if (watch == null) Start(); else Stop(); };
+            var startupBox = Control<CheckBox>("Startup");
+            if (preference != null) {
+                startupBox.IsChecked = preference.Enabled;
+                startupBox.Click += delegate {
+                    try { preference.Set(startupBox.IsChecked == true); }
+                    catch {
+                        startupBox.IsChecked = preference.Enabled;
+                        MessageBox.Show(View, "Could not change the startup shortcut. Check your Windows startup permissions.", "PreClick AI");
+                    }
+                };
+            } else { startupBox.IsEnabled = false; }
             Control<Button>("Clear").Click += delegate {
                 rows.Children.Clear();
                 Control<StackPanel>("Empty").Visibility = Visibility.Visible;
@@ -98,8 +113,12 @@ namespace PreClick {
                     View.Dispatcher.BeginInvoke(new Action(delegate {
                         if (session == generation) {
                             Add(f);
-                            if (f.Warning) tray.ShowBalloonTip(6000, "PreClick AI - " + f.Status, f.Name, Forms.ToolTipIcon.Warning);
+                            notices.Finish(f);
                         }
+                    }));
+                }, delegate(string name) {
+                    View.Dispatcher.BeginInvoke(new Action(delegate {
+                        if (session == generation) notices.Checking(name);
                     }));
                 });
                 SetState("Watching Downloads", "Pause", "#16B88B",
@@ -110,6 +129,7 @@ namespace PreClick {
         }
         internal void Stop() {
             generation++;
+            notices.Clear();
             if (watch != null) { watch.Dispose(); watch = null; }
             SetState("Monitoring paused", "Resume", "#F59A36", "New files will be checked after you resume. Files added while paused are skipped.");
         }
@@ -117,7 +137,7 @@ namespace PreClick {
             Control<StackPanel>("Empty").Visibility = Visibility.Collapsed;
             var item = new StackPanel { Margin = new Thickness(8,10,8,10) };
             var heading = new DockPanel();
-            var status = new TextBlock { Text = f.Status, FontWeight = FontWeights.SemiBold, Margin = new Thickness(10,0,0,0) };
+            var status = new TextBlock { Text = f.Status + (f.Risk > 0 ? "  ·  " + f.Risk + "/5" : ""), FontWeight = FontWeights.SemiBold, Margin = new Thickness(10,0,0,0) };
             status.SetResourceReference(TextBlock.ForegroundProperty, f.Warning ? "Alert" : "Accent");
             DockPanel.SetDock(status, Dock.Right);
             heading.Children.Add(status);
@@ -131,25 +151,35 @@ namespace PreClick {
             rows.Children.Insert(0,item);
             if (rows.Children.Count > 50) rows.Children.RemoveAt(50);
         }
-        public void Run() {
+        public void Run(bool minimized) {
             tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             tray.DoubleClick += delegate { View.WindowState = WindowState.Normal; View.Activate(); };
+            var menu = new Forms.ContextMenuStrip();
+            menu.Items.Add("Show PreClick AI", null, delegate { View.WindowState = WindowState.Normal; View.Activate(); });
+            menu.Items.Add("Pause or resume checks", null, delegate { if (watch == null) Start(); else Stop(); });
+            menu.Items.Add("Exit", null, delegate { View.Close(); });
+            tray.ContextMenuStrip = menu;
             tray.Visible = true;
             Start();
+            if (minimized && watch != null) View.WindowState = WindowState.Minimized;
             View.ShowDialog();
         }
         public void Dispose() {
             Stop();
             SystemEvents.UserPreferenceChanged -= ThemeChanged;
             tray.Visible = false;
+            if (tray.ContextMenuStrip != null) tray.ContextMenuStrip.Dispose();
             tray.Dispose();
         }
         [STAThread]
-        public static void Main() {
+        public static void Main(string[] args) {
             bool first;
+            bool minimized = Array.IndexOf(args, "--minimized") >= 0;
             using (var mutex = new System.Threading.Mutex(true, @"Local\PreClickAI_Downloads_v1", out first)) {
-                if (!first) { MessageBox.Show("PreClick AI is already open. Check the taskbar.", "PreClick AI"); return; }
-                using (var app = new MonitorWindow(Downloads())) app.Run();
+                if (!first) { if (!minimized) MessageBox.Show("PreClick AI is already open. Check the taskbar.", "PreClick AI"); return; }
+                var startup = new StartPreference(Environment.GetFolderPath(Environment.SpecialFolder.Startup),
+                    Assembly.GetExecutingAssembly().Location);
+                using (var app = new MonitorWindow(Downloads(), startup)) app.Run(minimized);
             }
         }
     }

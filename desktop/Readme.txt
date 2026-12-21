@@ -1,12 +1,13 @@
-PreClick AI for Windows
+PreClick AI 1.1 for Windows
 
-Extract this ZIP and open PreClick.exe on Windows 10 or 11 with .NET Framework 4.8.
-This portable build is unsigned. Follow Windows security prompts and your device policies. No administrator access or installation is required.
+Run PreClick-Setup.exe for a per-user installation with a Start menu shortcut and uninstaller. Or extract the portable ZIP and open PreClick.exe. Use Windows 10 or 11 with .NET Framework 4.8. This build is unsigned. Follow your device’s security policies. No administrator access is needed.
 
-The app watches the top level of your Windows Downloads folder while open, even when minimized. Close the window to exit. Pause stops new checks until you resume. Files that were already present, subfolders, temporary files and links are skipped. If your browser saves elsewhere, those downloads are outside the watched folder.
+Enable “Start minimized when I sign in to Windows” during setup or in the app. Clear the checkbox to remove its personal startup shortcut. Disable startup before moving a portable copy. Minimize to keep watching, or close the window to stop. Right-click the tray icon to show, pause or exit.
 
-After a file stops changing and active writers release it, the app checks for suspicious extensions, misleading names and mismatched executable headers. For files up to 32 MiB it also requests a scan through Windows AMSI. Large files and unavailable scans are marked as limited. The installed provider determines coverage and may use its own cloud services according to your Windows settings.
+New files in the top level of the Windows Downloads folder are checked while running. Existing files, nested folders, temporary files and links are skipped. PreClick waits for active writers to finish. Pausing skips files that arrive while paused.
 
-PreClick does not execute, delete, move or quarantine downloads. It does not prevent a file from opening while the check is in progress. No flags found does not guarantee a file is safe. Keep your antivirus enabled.
+PreClick displays “Checking download…” then the result. A risk warning stays until dismissed. Review first is 3/5, a disguised file or blocked item is 4/5 and a Windows threat report is 5/5. This is an ordinal warning level, never a probability. Missing checks are reported separately.
 
-Recent results live in memory and clear on exit. The app itself does not upload files or send usage analytics. The Open web app button opens https://preclickai.github.io/ in your default browser.
+The app checks file names and headers. Up to 32 MiB it requests a Windows AMSI scan if available. The installed provider controls coverage and any cloud services. PreClick never opens a download as a program, deletes it or quarantines it. A desktop warning cannot pause a browser transfer. Keep your antivirus enabled.
+
+Recent results clear on exit. The app itself does not upload files or send analytics. The Open web app button visits https://preclickai.github.io/ in your browser. The optional browser extension is separate and never installed by this setup.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PreClick AI · Download check</title>
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="review.js"></script>
+</head>
+<body>
+  <header><img width="40" height="40" src="icon.png" alt="">PreClick <span>AI</span></header>
+  <main aria-live="polite">
+    <div id="state">Checking download…</div>
+    <h1 id="title">Reviewing this transfer</h1>
+    <div id="card" hidden>
+      <strong id="name" dir="auto"></strong>
+      <small id="host"></small>
+      <div class="level">Risk level <b id="level"></b></div>
+      <div id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <ul id="reasons"></ul>
+    </div>
+    <p id="note"></p>
+    <div id="choices" hidden>
+      <button id="cancel">Cancel download</button>
+      <button id="resume">Resume download</button>
+    </div>
+    <button id="close" hidden>Close</button>
+  </main>
+</body>
+</html>

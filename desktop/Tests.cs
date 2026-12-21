@@ -15,11 +15,14 @@ namespace PreClick {
         }
         static void Render(MonitorWindow app, string name, bool dark) {
             app.Theme(dark);
-            var root = (FrameworkElement)app.View.Content;
-            root.Measure(new Size(675,580));
-            root.Arrange(new Rect(0,0,675,580));
+            RenderWindow(app.View, name, 675, 620);
+        }
+        static void RenderWindow(Window window, string name, int width, int height) {
+            var root = (FrameworkElement)window.Content;
+            root.Measure(new Size(width,height));
+            root.Arrange(new Rect(0,0,width,height));
             root.UpdateLayout();
-            var render = new RenderTargetBitmap(675,580,96,96,PixelFormats.Pbgra32);
+            var render = new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
             render.Render(root);
             var png = new PngBitmapEncoder();
             png.Frames.Add(BitmapFrame.Create(render));
@@ -35,7 +38,9 @@ namespace PreClick {
             string final = Path.Combine(folder, "sample.txt");
             var list = new BlockingCollection<Finding>();
             Finding item;
-            using(var watch = new FolderWatch(folder,list.Add)) {
+            var messages = new ConcurrentQueue<string>();
+            using(var watch = new FolderWatch(folder,delegate(Finding f) { messages.Enqueue("done " + f.Name); list.Add(f); },
+                delegate(string name) { messages.Enqueue("checking " + name); })) {
                 File.WriteAllText(partial,"Harmless PreClick test document.");
                 Directory.CreateDirectory(Path.Combine(folder,"sub"));
                 File.WriteAllText(Path.Combine(folder,"sub","child.txt"),"not watched");
@@ -43,6 +48,8 @@ namespace PreClick {
                 File.Move(partial, final);
                 Expect(list.TryTake(out item,15000) && item.Name=="sample.txt" && !item.Warning, "Rename triggers one automatic check");
                 Console.WriteLine(item.Detail);
+                string step;
+                Expect(messages.TryDequeue(out step) && step == "checking sample.txt" && messages.TryDequeue(out step) && step == "done sample.txt", "Checking is announced before the result");
                 var path = Path.Combine(folder,"writing.txt");
                 using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None)) {
                     stream.WriteByte(65);
@@ -58,15 +65,35 @@ namespace PreClick {
             Expect(Checks.Describe("demo.pdf",sample,32768,false).Warning, "Threat result warning");
             Expect(Checks.Describe("large.pdf",sample,-1,true).Status == "Limited check", "Large files get limited results");
             Expect(Checks.Describe("demo.pdf",sample,-1,false).Status == "Limited check", "Antimalware failure is visible");
-            using (var app = new MonitorWindow(folder)) {
+            var scratch = Path.Combine(folder,"test-shortcuts");
+            Directory.CreateDirectory(scratch);
+            var preference = new StartPreference(scratch, Path.GetFullPath("build/PreClick.exe"));
+            Expect(!preference.Enabled, "Sign-in is opt-in");
+            preference.Set(true);
+            Expect(preference.Enabled, "Minimized shortcut verified in scratch folder");
+            preference.Set(false);
+            Expect(!preference.Enabled && Directory.GetFiles(scratch).Length == 0, "Opt-out removes the test shortcut");
+            Expect(risk.Risk == 4 && Checks.Describe("demo.pdf",sample,32768,false).Risk == 5 && Checks.Describe("note.txt",sample,-1,true).Risk == 0, "Risk scale distinguishes threats and incomplete checks");
+            using (var app = new MonitorWindow(folder,preference)) {
                 app.Start();
                 Expect(((TextBlock)app.View.FindName("State")).Text=="Watching Downloads", "Start");
                 app.Add(item ?? Checks.Describe("sample.txt",sample,1,false));
                 app.Add(risk);
                 Render(app,"build/monitor-light.png",false);
+                var notices = new Notices(app.View, app.View.Icon);
+                var progress = notices.Create("receipt.pdf.exe", null);
+                Expect(((TextBlock)progress.FindName("Headline")).Text.Contains("Checking download"), "Checking notification");
+                progress.Close();
+                var warning = notices.Create(risk.Name, risk);
+                Expect(((Panel)warning.FindName("Meter")).Children.Count == 5, "Warning meter rendered");
+                RenderWindow(warning, "build/risk-light.png",424,345);
+                warning.Close();
                 app.Stop();
                 Expect(((TextBlock)app.View.FindName("State")).Text=="Monitoring paused", "Pause");
                 Render(app,"build/monitor-dark.png",true);
+                var darkWarning = notices.Create(risk.Name, risk);
+                RenderWindow(darkWarning, "build/risk-dark.png",424,345);
+                darkWarning.Close();
             }
             Console.WriteLine("Desktop checks passed");
         }

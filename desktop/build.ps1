@@ -14,12 +14,13 @@ try {
     $icon.Write($bytes)
 } finally { $icon.Dispose() }
 $common = @('/nologo','/codepage:65001','/optimize+','/platform:anycpu',
+    '/reference:Microsoft.CSharp.dll', '/resource:desktop\Notice.xaml,Notice.xaml',
     "/reference:$framework\WPF\WindowsBase.dll",
     "/reference:$framework\WPF\PresentationCore.dll",
     "/reference:$framework\WPF\PresentationFramework.dll",
     '/reference:System.Xaml.dll','/reference:System.Drawing.dll','/reference:System.Windows.Forms.dll',
     '/resource:desktop\Window.xaml,Window.xaml','/resource:public\mark-192.png,Logo.png',
-    '/win32icon:build\PreClick.ico', 'desktop\Checks.cs','desktop\App.cs')
+    '/win32icon:build\PreClick.ico', 'desktop\Checks.cs','desktop\App.cs','desktop\Startup.cs','desktop\Notices.cs')
 & $compiler /target:winexe /out:build\PreClick.exe @common
 if ($LASTEXITCODE -ne 0) { throw 'Desktop compile failed' }
 & $compiler /target:exe /main:PreClick.Tests /out:build\Checks.exe @common desktop\Tests.cs

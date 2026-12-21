@@ -22,13 +22,15 @@ Serve the generated `out/` folder at the root of a static HTTP server. The Pages
 - **Files** up to 500 MiB are read in chunks to calculate SHA-256. Checks inspect the name and first 1 KiB. This version has no malware database or antivirus engine.
 - **History** keeps up to 50 results and short labels in this browser, including message previews and any links quoted in warnings. You can export or delete them on the History page. Original images and files are never saved in history.
 
-## Windows download monitor
+## Windows download monitor and browser extension
 
-[Download the portable Windows app](https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Windows.zip), extract the ZIP and open `PreClick.exe`. Use Windows 10 or 11 with .NET Framework 4.8. The build is unsigned. Closing the window stops monitoring. No login, administrator access or startup service is needed.
+[Download the Windows installer](https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Setup.exe) or [use the portable ZIP](https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Windows.zip). Close any older copy first. Use Windows 10 or 11 with .NET Framework 4.8. The app is unsigned. The personal startup shortcut is opt-in via the setup wizard or the checkbox in the app. Minimize to keep checking. Close the window to stop. Uninstall from Installed apps.
+
+[Get the optional Chrome and Edge extension](https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Browser.zip). See the [extension instructions](extension/Readme.txt). Its download permission lets it request a pause while a suspicious transfer is active. Closing a warning leaves that transfer paused. Browser safety controls still apply.
 
 The app watches newly created or renamed files in the top level of the Windows Downloads folder. It skips temporary downloads and waits for active writers to finish. File type checks run locally. When available, the Windows antimalware interface (AMSI) receives file content up to 32 MiB. The installed provider controls its own settings. Results do not block downloads. See [the desktop guide](desktop/Readme.txt) for limitations.
 
-On Windows run `./desktop/build.ps1` from PowerShell to build and test against a temporary folder. The package is written to `build/PreClick-Windows.zip`. The Windows release workflow runs for tags starting with `windows-v`. The website requests GitHub's public release metadata to show ZIP downloads across published Windows releases, including repeat downloads. This request contains no check inputs.
+On Windows run `./desktop/build.ps1` from PowerShell to build and test against a temporary folder. The portable package is written to `build/PreClick-Windows.zip`. The release workflow uses Inno Setup on an isolated Windows runner to build and test the installer for tags starting with `windows-v`. The website requests public release metadata to show installer and portable ZIP downloads across Windows releases, including repeats. This excludes the extension and sends no check inputs.
 
 ## Optional server version
 

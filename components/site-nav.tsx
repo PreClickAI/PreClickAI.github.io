@@ -41,7 +41,9 @@ export function SiteNav({ current }: { current: "check" | "history" }) {
             : "Checks use our server and may use connected analysis services. Avoid sharing personal information or passwords."}</p>
           <p>History keeps up to 50 results and short labels here, including message previews. You can delete them in History.</p>
           <h3><ShieldCheck /> Windows downloads</h3>
-          <p>The optional Windows app watches new files while open. The counter comes from GitHub and includes repeat downloads of the Windows ZIP. Opening this page does not count as a download.</p>
+          <p>The Windows app checks new files while open. GitHub counts installer and portable ZIP downloads, including repeats. Page visits and extension downloads are excluded.</p>
+          <p>The optional browser extension can pause some suspicious transfers. It checks the name and address only. Very fast downloads can finish before it can pause them.</p>
+          <p>For the extension, extract its ZIP and follow the included instructions. Install it only if your device permits local extensions.</p>
           <h3><ShieldCheck /> Before you act</h3>
           <p>A check can miss scams and malware. If you’re unsure, verify the request directly with the sender through a contact you already trust.</p>
         </div>

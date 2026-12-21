@@ -17,10 +17,19 @@ jobs:
       - name: Build and test the portable app
         shell: pwsh
         run: ./desktop/build.ps1
+      - name: Package and verify the installer
+        shell: pwsh
+        run: ./desktop/package.ps1
+      - name: Package optional browser extension
+        shell: pwsh
+        run: Compress-Archive -Path 'extension/*' -DestinationPath 'build/PreClick-Browser.zip'
       - uses: actions/upload-artifact@v7
         with:
           name: windows-package
-          path: build/PreClick-Windows.zip
+          path: |
+            build/PreClick-Windows.zip
+            build/PreClick-Setup.exe
+            build/PreClick-Browser.zip
           if-no-files-found: error
   release:
     needs: build
@@ -35,6 +44,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" PreClick-Windows.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+          gh release create "$GITHUB_REF_NAME" PreClick-Setup.exe PreClick-Windows.zip PreClick-Browser.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "PreClick AI for Windows ${GITHUB_REF_NAME#windows-}" \
-            --notes "Extract the ZIP and open PreClick.exe. This unsigned, portable Windows companion checks new files in Downloads while open. It checks names and headers, and requests a Windows AMSI scan for files up to 32 MiB when available. Keep your antivirus enabled. Closing the window stops checks."
+            --notes "Use PreClick-Setup.exe for per-user installation on Windows 10 or 11, or extract PreClick-Windows.zip for the portable version. Close any older copy first. The unsigned app offers optional minimized startup and warns after files arrive. It requests a Windows AMSI check up to 32 MiB when available. The optional PreClick-Browser.zip is a separate unpacked extension for Chrome or Edge. It can request a pause during suspicious transfers, but fast downloads can finish first. Its rating uses names and URLs only. Keep browser protections and antivirus enabled."
