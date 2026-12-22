@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, type ComponentPropsWithoutRef } from "react";
 import { CircleHelp, Download, History, LockKeyhole, ScanLine, ShieldCheck, X, Menu, Radar, GraduationCap, Shield, BookOpenCheck } from "lucide-react";
 import { useHistory } from "@/lib/use-history";
 import { localMode } from "@/lib/mode";
 
 // Static hosts serve complete HTML documents, without a Next.js routing server.
-export const AppLink = localMode ? "a" : Link;
+export function AppLink(props: ComponentPropsWithoutRef<"a"> & { href:string }) {
+  const Target = localMode ? "a" : Link;
+  return <Target {...props} />;
+}
 
 const pages = [
   ["radar","Scam Radar",Radar], ["shield","Shield",Shield], ["academy","Academy",GraduationCap],

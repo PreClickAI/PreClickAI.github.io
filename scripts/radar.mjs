@@ -48,7 +48,10 @@ export function fingerprints(raw) {
 }
 
 async function get(url) {
-  const response = await fetch(url,{ signal:AbortSignal.timeout(17000), redirect:"error" });
+  const response = await fetch(url,{
+    headers:{"User-Agent":"PreClick-Radar/1.0 (+https://preclickai.github.io/trust/)"},
+    signal:AbortSignal.timeout(17000), redirect:"error"
+  });
   if (!response.ok || !response.body) throw new Error("HTTP "+response.status);
   let size=0;
   const chunks=[];
@@ -71,8 +74,8 @@ async function refresh() {
       checked[source]=now;
       console.log(source,items.length,"validated notices");
       return items;
-    } catch {
-      console.warn(source,"unavailable, keeping dated notices.");
+    } catch (error) {
+      console.warn(source,"unavailable, keeping dated notices.",error.message);
       let backup=prev;
       try {
         const last=JSON.parse(await get("https://preclickai.github.io/radar.json"));
