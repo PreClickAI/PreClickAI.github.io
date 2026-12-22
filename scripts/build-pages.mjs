@@ -2,6 +2,7 @@
 import { copyFileSync, mkdirSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
+import { publishDownloadPage } from "./static-download.mjs";
 
 const require = createRequire(import.meta.url);
 // Use the same audited source tree for the web download and future Windows releases.
@@ -25,3 +26,4 @@ execFileSync(process.execPath, [require.resolve("next/dist/bin/next"), "build"],
   stdio: "inherit",
   env: { ...process.env, NEXT_PUBLIC_PAGES: "1" },
 });
+publishDownloadPage("out");

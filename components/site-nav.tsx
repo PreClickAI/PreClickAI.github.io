@@ -17,6 +17,9 @@ const pages = [
   ["radar","Scam Radar",Radar], ["shield","Shield",Shield], ["academy","Academy",GraduationCap],
   ["trust","Trust Center",BookOpenCheck], ["download","Download",Download],
 ] as const;
+function pageHref(route:string) {
+  return localMode && route === "download" ? "/downloads/" : "/"+route+"/";
+}
 export function SiteNav({ current }: { current: "check" | "history" | typeof pages[number][0] }) {
   const count = useHistory().length;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -29,7 +32,7 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
         <span>PreClick <b>AI</b></span>
       </AppLink>
       <nav aria-label="Main">
-        {pages.map(([route,name]) => <AppLink key={route} className="section-link" href={"/"+route+"/"} aria-current={current === route ? "page" : undefined}>{name}</AppLink>)}
+        {pages.map(([route,name]) => <AppLink key={route} className="section-link" href={pageHref(route)} aria-current={current === route ? "page" : undefined}>{name}</AppLink>)}
         <button className="guide-button" type="button" onClick={() => dialog.current?.showModal()} aria-label="How it works" title="How it works">
           <CircleHelp />
         </button>
@@ -43,7 +46,7 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
           <button type="button" aria-label="Close navigation" className="close-guide" onClick={() => menu.current?.close()}><X /></button>
           <h2>Explore PreClick</h2>
           <AppLink href="/"><ScanLine/> Check something</AppLink>
-          {pages.map(([route,name,Icon])=><AppLink key={route} href={"/"+route+"/"} aria-current={current===route?"page":undefined}><Icon/>{name}</AppLink>)}
+          {pages.map(([route,name,Icon])=><AppLink key={route} href={pageHref(route)} aria-current={current===route?"page":undefined}><Icon/>{name}</AppLink>)}
           <AppLink href="/history/"><History/> Dashboard &amp; history</AppLink>
         </div>
       </dialog>
