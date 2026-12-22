@@ -15,6 +15,13 @@
 
 .page{display:block}
 .platform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center;margin-bottom:80px}
+.platform .copy { min-width:0; overflow-wrap:anywhere }
+.art[data-platform="Android"]{background:linear-gradient(145deg,#92ead4,#a1c2fa)}
+.art[data-platform="Android"] .window{width:78%;margin:18px auto 0;border:7px solid #273857;border-radius:32px}
+.copy a.install{display:inline-block}
+.copy .installDialog{max-height:90svh}
+.copy .installDialog ol{list-style:decimal;margin:14px 24px}
+.platform .art { min-width:0; width:100% }
 .copy h2{font-size:clamp(42px,5.8vw,82px);font-weight:500;line-height:1.04;letter-spacing:-.045em;margin:0 0 24px;color:#fff}
 .art[data-platform="Mac"]{background:linear-gradient(145deg,#9b8fd8,#c4d9ff)}
 .art[data-platform="iPhone"]{background:linear-gradient(145deg,#a4d5ff,#b6b6e5)}

@@ -14,6 +14,7 @@ const STYLE: Record<Level, { label: string; icon: typeof ShieldCheck; text: stri
 const SOURCE_NAMES: Record<string, string> = {
   device: "On this device",
   heuristics: "Built-in checks",
+  phishunt: "Phishunt · recent reports",
   virustotal: "VirusTotal",
   safebrowsing: "Google Safe Browsing",
   ai: "AI analysis",
@@ -89,6 +90,8 @@ export function VerdictCard({ verdict, qr = false }: { verdict: VerdictResult; q
             <p className="text-sm">{verdict.reasons[0]}</p>
           )}
         </div>
+        {verdict.signals.filter(signal=>signal.source==="phishunt" && signal.level==="safe").map(signal=>
+          <p key={signal.source} className="text-xs leading-relaxed text-muted-foreground">{signal.message}</p>)}
         {qr && <LessonBox lesson={LESSONS["qr.hidden-destination"]} label="Why are QR codes risky?" />}
         <details className="group rounded-lg border p-3 text-sm">
           <summary className="cursor-pointer font-medium">Details by source</summary>

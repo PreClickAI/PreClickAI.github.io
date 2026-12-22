@@ -117,11 +117,13 @@ export function CheckForm() {
       const local = localMode ? await import("@/lib/on-device") : null;
       let verdict: VerdictResult;
       let label: string;
+      let address = "";
       if (tab === "qr") {
         const raw = await decodeQrFile(files.qr!);
         setPayload(raw);
         const { kind, value } = classifyQrPayload(raw);
         const type = kind === "url" ? "url" : "text";
+        if (type === "url") address = value;
         label = kind === "url" ? value : QR_KIND[kind] + " QR code";
         verdict = local ? local.checkWords(type, value)
           : await post(type, { [type]: value, context: `QR code (${kind}). ${context}` });
@@ -137,7 +139,15 @@ export function CheckForm() {
         }
       } else {
         label = values[tab].trim();
+        if (tab === "url") address = label;
         verdict = local ? local.checkWords(tab, label) : await post(tab, { [tab]: label, context });
+      }
+      if (local && address) {
+        verdict = await (await import("@/lib/reputation")).checkReputation(address, verdict);
+        try {
+          const parsed = new URL(/^https?:\/\//i.test(address) ? address : "https://" + address);
+          label = parsed.hostname || "Web link";
+        } catch { label = "Unrecognized address"; }
       }
       setResult(verdict);
       historyActions.add({ kind: tab, label: makeLabel(tab, label), verdict });

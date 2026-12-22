@@ -1,6 +1,38 @@
 import { assess, browserAllows } from "./rules.mjs";
 const el = id => document.getElementById(id);
 const param = new URLSearchParams(location.search).get("id");
+if (!param) {
+  el("settings").hidden=false;
+  const options={ links:{origins:["https://*/*","http://*/*"]}, alerts:{permissions:["notifications"]} };
+  async function update() {
+    const state=await chrome.runtime.sendMessage({type:"settings"});
+    if (!state) throw new Error();
+    for (const [name,on] of [["links",state.linksEnabled],["alerts",state.alerts]]) {
+      const button=el(name);
+      button.setAttribute("aria-pressed",String(on));
+      button.setAttribute("aria-label",(on?"Disable ":"Enable ")+(name==="links"?"link warnings":"Radar alerts"));
+      button.textContent=on?"Turn off":"Turn on";
+      button.disabled=false;
+    }
+    const data=await chrome.storage.local.get(["radarUnavailable","radarChecked"]);
+    if (state.alerts && data.radarUnavailable) el("feedback").textContent="Radar unavailable. Will retry automatically.";
+    else if (state.alerts && data.radarChecked) el("feedback").textContent="Radar checked "+new Date(data.radarChecked).toLocaleString();
+  }
+  for (const name of Object.keys(options)) {
+    const button=el(name);
+    button.onclick=async()=>{
+      button.disabled=true;
+      el("feedback").textContent="";
+      try {
+        const on=button.getAttribute("aria-pressed")==="true";
+        const changed=await (on?chrome.permissions.remove(options[name]):chrome.permissions.request(options[name]));
+        if (!changed) el("feedback").textContent="Permissions unchanged.";
+        await update();
+      } catch { button.disabled=false; el("feedback").textContent="Couldn’t change permissions. Check your browser’s extension settings."; }
+    };
+  }
+  update().catch(()=>{ el("feedback").textContent="Reopen Shield to check permissions."; });
+}
 let id = param && /^\d+$/.test(param) ? Number(param) : null;
 let action = false;
 function message(title, note, status = "PreClick AI") {

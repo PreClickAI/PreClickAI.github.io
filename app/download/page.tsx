@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { SiteNav } from "@/components/site-nav";
+import { AppLink, SiteNav } from "@/components/site-nav";
 import { DownloadWin } from "@/components/download-win";
 import { IPhoneInstall } from "./iphone-install";
 import styles from "./download.module.css";
@@ -36,6 +36,11 @@ export default function DownloadPage() {
         <Preview platform="iPhone" />
         <div className={styles.copy}><h2>Get PreClick AI for iPhone</h2><p>Add the web app to your Home Screen. No App Store download required.</p><IPhoneInstall /></div>
       </section>
+      <section id="android" className={styles.platform}>
+        <div className={styles.copy}><h2>Get PreClick AI for Android</h2><p>Open this site in Chrome on Android. Tap the three-dot menu, choose <strong>Add to Home screen</strong> and select <strong>Install</strong> if offered. You can also create a shortcut.</p><AppLink className={styles.install} href="/">Open the web app</AppLink></div>
+        <Preview platform="Android" />
+      </section>
+      <section className={styles.copy}><h2>PreClick Shield</h2><p>Get optional link warnings, download reviews and Scam Radar notifications in Chrome or Edge on desktop.</p><a className={styles.install} href="/shield/">Get Shield</a></section>
     </main>
   </>;
 }

@@ -11,6 +11,7 @@ To build the same site locally with Node.js 24, run the following commands.
 ```sh
 npm ci
 npm test
+node scripts/radar.mjs
 npm run build:pages
 ```
 
@@ -22,13 +23,23 @@ Serve the generated `out/` folder at the root of a static HTTP server. The Pages
 - **Files** up to 500 MiB are read in chunks to calculate SHA-256. Checks inspect the name and first 1 KiB. This version has no malware database or antivirus engine.
 - **History** keeps up to 50 results and short labels in this browser, including message previews and any links quoted in warnings. You can export or delete them on the History page. Original images and files are never saved in history.
 
+## Shield, Scam Radar and Trust Center
+
+[PreClick Shield](https://preclickai.github.io/shield/) reviews suspicious link clicks on supported pages after you grant site access. Its download checks run independently. Optional browser notifications use the public Radar feed. The Pages build packages the extension directly from the extension folder. On Windows it uses tar.exe and on Linux it uses zip. Unpacked installations require manual updates.
+
+[Scam Radar](https://preclickai.github.io/radar/) lists dated [FTC consumer notices](https://consumer.ftc.gov/consumer-alerts) and [FBI IC3 advisories](https://www.ic3.gov/PSA). Pages is scheduled to refresh twice daily. If a source is unavailable, Radar keeps the previous notices and their last successful check date. Dates and headlines come from the publishers. Guidance is written by PreClick.
+
+Web link and QR checks use an exact-hostname comparison with [Phishunt’s CC0 feed](https://github.com/0xDanielLopez/phishunt-feed). The build converts entries into SHA-256 digests and never visits the reported sites. The browser downloads the same list for every check. Matches are warning signs because hosts can be shared. Missing data or snapshots older than 48 hours trigger a coverage notice.
+
+The [Trust Center](https://preclickai.github.io/trust/) explains storage, permissions, limitations and releases. [History](https://preclickai.github.io/history/) includes a local dashboard and saving preference. [Academy](https://preclickai.github.io/academy/) offers short interactive scam recognition scenarios.
+
 ## Windows download monitor and browser extension
 
 [Download the Windows installer](https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Setup.exe) or [use the portable ZIP](https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Windows.zip). Close any older copy first. Use Windows 10 or 11 with .NET Framework 4.8. The app is unsigned. The personal startup shortcut is opt-in via the setup wizard or the checkbox in the app. Minimize to keep checking. Close the window to stop. Uninstall from Installed apps.
 
 Starting in v1.2.0, the Windows app checks GitHub for stable releases on launch and every 24 hours while open. Checks send no filenames or scan results. Turn off **Check for updates automatically** to use only the manual **Check for updates** button. **View release** opens the release on GitHub. To upgrade, close PreClick and run the new installer or extract the new portable ZIP into your portable folder. PreClick never downloads or installs a new version on its own.
 
-[Get the optional Chrome and Edge extension](https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Browser.zip). See the [extension instructions](extension/Readme.txt). Its download permission lets it request a pause while a suspicious transfer is active. Closing a warning leaves that transfer paused. Browser safety controls still apply.
+[Get PreClick Shield for Chrome and Edge](https://preclickai.github.io/PreClick-Browser.zip). See the [extension instructions](extension/Readme.txt). Its download permission lets it request a pause while a suspicious transfer is active. Closing a download warning leaves that transfer paused. Browser safety controls still apply.
 
 The app watches newly created or renamed files in the top level of the Windows Downloads folder. It skips temporary downloads and waits for active writers to finish. File type checks run locally. When available, the Windows antimalware interface (AMSI) receives file content up to 32 MiB. The installed provider controls its own settings. Results do not block downloads. See [the desktop guide](desktop/Readme.txt) for limitations.
 

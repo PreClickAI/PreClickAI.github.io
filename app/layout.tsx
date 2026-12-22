@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import "./preclick.css";
+import "./hub.css";
 
 export const metadata: Metadata = {
   title: "PreClick AI | Check before you click",

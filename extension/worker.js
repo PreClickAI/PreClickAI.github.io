@@ -1,4 +1,5 @@
 import { assess, browserAllows } from "./rules.mjs";
+import "./shield.mjs";
 
 const active = new Set();
 const reconsider = new Set();

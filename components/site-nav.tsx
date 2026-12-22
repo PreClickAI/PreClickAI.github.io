@@ -3,16 +3,21 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
-import { CircleHelp, Download, History, LockKeyhole, ScanLine, ShieldCheck, X } from "lucide-react";
+import { CircleHelp, Download, History, LockKeyhole, ScanLine, ShieldCheck, X, Menu, Radar, GraduationCap, Shield, BookOpenCheck } from "lucide-react";
 import { useHistory } from "@/lib/use-history";
 import { localMode } from "@/lib/mode";
 
 // Static hosts serve complete HTML documents, without a Next.js routing server.
 export const AppLink = localMode ? "a" : Link;
 
-export function SiteNav({ current }: { current: "check" | "history" | "download" }) {
+const pages = [
+  ["radar","Scam Radar",Radar], ["shield","Shield",Shield], ["academy","Academy",GraduationCap],
+  ["trust","Trust Center",BookOpenCheck], ["download","Download",Download],
+] as const;
+export function SiteNav({ current }: { current: "check" | "history" | typeof pages[number][0] }) {
   const count = useHistory().length;
   const dialog = useRef<HTMLDialogElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
   const history = current === "history";
   return (
     <header className="masthead">
@@ -21,14 +26,24 @@ export function SiteNav({ current }: { current: "check" | "history" | "download"
         <span>PreClick <b>AI</b></span>
       </AppLink>
       <nav aria-label="Main">
-        <AppLink className="history-link" href="/download/" aria-current={current === "download" ? "page" : undefined}><Download />Download</AppLink>
-        <button className="guide-button" type="button" onClick={() => dialog.current?.showModal()} aria-label="How it works">
-          <CircleHelp /><span>How it works</span>
+        {pages.map(([route,name]) => <AppLink key={route} className="section-link" href={"/"+route+"/"} aria-current={current === route ? "page" : undefined}>{name}</AppLink>)}
+        <button className="guide-button" type="button" onClick={() => dialog.current?.showModal()} aria-label="How it works" title="How it works">
+          <CircleHelp />
         </button>
         <AppLink className="history-link" href={history ? "/" : "/history/"}>
           {history ? <><ScanLine />New check</> : <><History />History{count > 0 && <small>{count}</small>}</>}
         </AppLink>
+        <button className="menu-trigger" type="button" onClick={() => menu.current?.showModal()} aria-label="Open navigation"><Menu /></button>
       </nav>
+      <dialog ref={menu} aria-label="Navigation" className="guide mobile-nav" onClick={e => { if (e.target === menu.current) menu.current.close(); }}>
+        <div>
+          <button type="button" aria-label="Close navigation" className="close-guide" onClick={() => menu.current?.close()}><X /></button>
+          <h2>Explore PreClick</h2>
+          <AppLink href="/"><ScanLine/> Check something</AppLink>
+          {pages.map(([route,name,Icon])=><AppLink key={route} href={"/"+route+"/"} aria-current={current===route?"page":undefined}><Icon/>{name}</AppLink>)}
+          <AppLink href="/history/"><History/> Dashboard &amp; history</AppLink>
+        </div>
+      </dialog>
       <dialog ref={dialog} aria-labelledby="about-title" className="guide"
         onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
         <div>
@@ -43,7 +58,7 @@ export function SiteNav({ current }: { current: "check" | "history" | "download"
           <p>History keeps up to 50 results and short labels here, including message previews. You can delete them in History.</p>
           <h3><ShieldCheck /> Windows downloads</h3>
           <p>The Windows app checks new files while open. GitHub counts installer and portable ZIP downloads, including repeats. Page visits and extension downloads are excluded.</p>
-          <p>The optional browser extension can pause some suspicious transfers. It checks the name and address only. Very fast downloads can finish before it can pause them.</p>
+          <p>PreClick Shield can pause some suspicious transfers. Fast downloads can finish first. Turn on link warnings to review misleading addresses before opening them.</p>
           <p>For the extension, extract its ZIP and follow the included instructions. Install it only if your device permits local extensions.</p>
           <h3><ShieldCheck /> Before you act</h3>
           <p>A check can miss scams and malware. If you’re unsure, verify the request directly with the sender through a contact you already trust.</p>

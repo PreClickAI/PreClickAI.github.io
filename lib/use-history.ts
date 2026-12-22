@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { HISTORY_KEY, addEntry, clearHistory, parseHistory, removeEntry, type HistoryEntry } from "./history";
 
 const EMPTY: HistoryEntry[] = [];
+const PAUSED = "preclick.history.paused";
 const listeners = new Set<() => void>();
 let cachedRaw: string | null | undefined;
 let cached: HistoryEntry[] = EMPTY;
@@ -30,7 +31,7 @@ function getSnapshot(): HistoryEntry[] {
 
 function subscribe(cb: () => void) {
   listeners.add(cb);
-  const onStorage = (e: StorageEvent) => { if (e.key === HISTORY_KEY || e.key === null) cb(); };
+  const onStorage = (e: StorageEvent) => { if (e.key === HISTORY_KEY || e.key === PAUSED || e.key === null) cb(); };
   window.addEventListener("storage", onStorage); // other tabs
   return () => { listeners.delete(cb); window.removeEventListener("storage", onStorage); };
 }
@@ -44,8 +45,18 @@ function mutate(fn: (s: Storage) => void) {
   emit();
 }
 
+function saving() {
+  try { const s = store(); return !!s && s.getItem(PAUSED) !== "yes"; } catch { return false; }
+}
+export function useHistorySaving() {
+  return useSyncExternalStore(subscribe, saving, () => true);
+}
 export const historyActions = {
-  add: (entry: Omit<HistoryEntry, "id" | "at">) => mutate((s) => addEntry(s, entry)),
+  setSaving: (enabled: boolean) => {
+    try { mutate(s=>enabled ? s.removeItem(PAUSED) : s.setItem(PAUSED,"yes")); } catch { return false; }
+    return enabled===saving();
+  },
+  add: (entry: Omit<HistoryEntry, "id" | "at">) => { if(saving()) mutate((s) => addEntry(s, entry)); },
   remove: (id: string) => mutate((s) => removeEntry(s, id)),
   clear: () => mutate((s) => clearHistory(s)),
 };

@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { VerdictCard } from "@/components/verdict-card";
 import type { HistoryEntry, HistoryKind } from "@/lib/history";
 import { exportJson, formatReport, kindLabel, reportFileName } from "@/lib/report";
-import { historyActions, useHistory } from "@/lib/use-history";
+import { historyActions, useHistory, useHistorySaving } from "@/lib/use-history";
 import type { Level } from "@/lib/verdict";
 
 const ICONS: Record<HistoryKind, LucideIcon> = { url: Link2, text: MessageSquareText, image: ImageIcon, file: FileText, qr: QrCode };
@@ -61,6 +61,22 @@ function Row({ entry }: { entry: HistoryEntry }) {
   );
 }
 
+export function HistorySummary() {
+  const entries = useHistory();
+  const save = useHistorySaving();
+  const [issue,setIssue] = useState(false);
+  const counts = entries.reduce((acc,x) => { acc[x.verdict.level]++;return acc; },{safe:0,suspicious:0,dangerous:0});
+  return <section className="paper dashboard" aria-label="Security dashboard">
+    <div className="metrics">
+      <div><strong>{entries.length}</strong>Saved checks</div>
+      <div><strong>{counts.suspicious}</strong>Suspicious</div>
+      <div><strong>{counts.dangerous}</strong>Dangerous</div>
+    </div>
+    <label><input type="checkbox" checked={save} onChange={e=>setIssue(!historyActions.setSaving(e.target.checked))}/> Save new checks in this browser</label>
+    <p>{issue?"Couldn’t save this preference. Check browser storage settings.":save?"Up to 50 results, including message previews.":"Saving is off. Previously saved checks stay until you delete them."}</p>
+  </section>;
+}
+
 export function HistoryList() {
   const entries = useHistory();
   const [confirmClear, setConfirmClear] = useState(false);
@@ -71,7 +87,7 @@ export function HistoryList() {
         <CardContent className="py-10 text-center text-sm text-muted-foreground">
           <History className="mx-auto mb-4 size-12 rounded-2xl bg-muted p-3 text-primary" />
           <h2 className="mb-2 text-lg font-bold text-foreground">No checks yet</h2>
-          <p>Your results will appear here after your first check.</p>
+          <p>You can review saved results here when history is enabled.</p>
           <AppLink href="/" className="mt-5 inline-block font-bold text-primary hover:underline">Run a check →</AppLink>
         </CardContent>
       </Card>

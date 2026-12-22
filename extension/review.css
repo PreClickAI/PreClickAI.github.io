@@ -21,3 +21,10 @@ button {font:600 14px "Segoe UI",sans-serif;border:1px solid var(--track);border
 #cancel {color:white;background:linear-gradient(108deg,#3157eb,#6740de);border:0}
 button:hover {filter:brightness(.94)}
 button:disabled {opacity:.6;cursor:default}
+#settings section {padding:14px;margin:10px 0;background:var(--panel);border:1px solid var(--track);border-radius:15px}
+#settings section button {width:auto;float:right;min-height:32px;padding:6px 11px;font-size:12px;margin:0 0 6px 6px;background:var(--accent);color:var(--panel)}
+#settings button[aria-pressed="true"] {background:var(--track);color:var(--ink)}
+#settings small {margin-top:5px;clear:both}
+#settings a {color:var(--accent);font-weight:600;display:inline-block;margin:0 0 12px}
+#settings:has(+ #close) {font-size:15px}
+#settings:not([hidden]) + #close {display:none}

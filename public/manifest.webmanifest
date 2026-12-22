@@ -2,6 +2,9 @@
   "name": "PreClick AI",
   "short_name": "PreClick",
   "start_url": "/",
+  "id": "/",
+  "scope": "/",
+  "theme_color": "#4846d9",
   "display": "standalone",
   "background_color": "#f4f5ff",
   "icons": [

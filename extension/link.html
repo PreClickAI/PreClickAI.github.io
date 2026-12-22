@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Review link · PreClick Shield</title>
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="link.js"></script>
+</head>
+<body>
+  <header><img width="40" height="40" src="icon.png" alt="">PreClick <span>Shield</span></header>
+  <main aria-live="polite">
+    <div id="state">Link paused</div>
+    <h1 id="title">Check this destination</h1>
+    <div id="card" hidden>
+      <small>Actual hostname</small>
+      <strong id="name" dir="ltr"></strong>
+      <div class="level">Risk level <b id="level"></b></div>
+      <div id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <ul id="reasons"></ul>
+    </div>
+    <p id="note">You haven’t opened this link. Verify it through a trusted source. Closing this window leaves you on the original page.</p>
+    <div id="choices">
+      <button id="cancel" autofocus>Stay here</button>
+      <button id="resume" disabled>Open in new tab</button>
+    </div>
+  </main>
+</body>
+</html>

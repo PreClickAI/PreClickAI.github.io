@@ -17,6 +17,8 @@
 /.next/
 /out/
 /public/ocr/
+/public/reputation.json
+/public/PreClick-Browser.zip
 
 # production
 /build

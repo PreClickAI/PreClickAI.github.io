@@ -56,7 +56,7 @@ export function DownloadWin({ platform = "all" }: { platform?: "all" | "windows"
       </div>
       <p>Windows 10 &amp; 11 · Optional startup · Unsigned installer</p>
       <div className="extra-downloads">
-        <a href={ready.browser ? releases + "/latest/download/PreClick-Browser.zip" : releases}>Chrome &amp; Edge extension</a>
+        <a href="/shield/">PreClick Shield for Chrome &amp; Edge</a>
         <a href={releases + "/latest/download/PreClick-Windows.zip"}>Portable ZIP</a>
         <a href={"https://github.com/" + repo + "#ask-preclick-on-windows"}>Set up Ask PreClick</a>
       </div>

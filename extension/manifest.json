@@ -1,11 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "PreClick AI • Download check",
-  "short_name": "PreClick AI",
-  "version": "1.1.0",
-  "description": "Checks new download names and source addresses locally. Tries to pause suspicious transfers so you can decide what to do.",
-  "permissions": ["downloads", "storage"],
+  "name": "PreClick Shield",
+  "short_name": "PreClick Shield",
+  "version": "1.4.0",
+  "minimum_chrome_version": "106",
+  "description": "Review suspicious links before opening them. Check new download names and addresses locally, with optional scam alerts.",
+  "permissions": ["downloads", "storage", "scripting", "alarms"],
+  "optional_permissions": ["notifications"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
   "icons": { "96": "icon.png" },
-  "action": { "default_title": "PreClick AI download checks", "default_popup": "review.html", "default_icon": "icon.png" },
+  "action": { "default_title": "PreClick Shield", "default_popup": "review.html", "default_icon": "icon.png" },
   "background": { "service_worker": "worker.js", "type": "module" }
 }

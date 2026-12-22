@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "23 2,14 * * *"
 
 concurrency:
   group: github-pages
@@ -23,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: npm test
+      - name: Refresh public advisories and hostname fingerprints
+        run: node scripts/radar.mjs
       - run: npm run build:pages
       - uses: actions/upload-pages-artifact@v4
         with:
