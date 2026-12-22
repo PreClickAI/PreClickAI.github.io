@@ -198,7 +198,7 @@ export function CheckForm() {
           </fieldset>
         </Tabs.Root>
       </form>
-      <p className="privacy"><LockKeyhole />{PRIVACY[tab]}</p>
+      <p className={tab === "url" && localMode ? "sr-only" : "privacy"}><LockKeyhole />{PRIVACY[tab]}</p>
       <div ref={output} className="check-output" aria-live="polite">
         {payload && <QrDestination payload={payload} />}
         {result && <VerdictCard verdict={result} qr={tab === "qr"} />}

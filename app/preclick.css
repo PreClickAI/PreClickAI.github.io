@@ -58,9 +58,6 @@ body::before {
 .download-bar a svg { width: 17px; height: 17px; }
 .download-bar span { padding-left: 14px; border-left: 1px solid currentColor; font-size: 13px; font-weight: 550; }
 .download-win p { margin-top: 5px; font-size: 12px; line-height: 1.55; }
-.extra-downloads { display: flex; flex-wrap: wrap; gap: 6px 19px; justify-content: center; margin-top: 7px; font-size: 12px; font-weight: 700; }
-.extra-downloads a { text-decoration: underline; text-decoration-color: var(--hint); text-underline-offset: 3px; }
-.extra-downloads a:hover { color: var(--primary); }
 .download-bar strong { font-variant-numeric: tabular-nums; }
 .intro { text-align: center; margin-bottom: 35px; }
 .hero-mark { width: clamp(106px, 15svh, 148px); margin: 0 auto 17px; position: relative; }

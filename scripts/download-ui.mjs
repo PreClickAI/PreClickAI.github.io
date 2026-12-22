@@ -11,6 +11,8 @@ for (const [trigger, target] of [[".menu-trigger",".mobile-nav"], [".guide-butto
 async function refresh() {
   const win = document.querySelector("[data-download-count=windows]");
   const mac = document.querySelector("[data-download-count=mac]");
+  const status = document.querySelector("[data-mac-status]");
+  const bar = document.querySelector("[data-mac-bar]");
   if (!win || !mac) return;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(),9000);
@@ -20,14 +22,16 @@ async function refresh() {
     win.textContent = stats.total.toLocaleString();
     mac.textContent = stats.macTotal.toLocaleString();
     const link = document.querySelector("[data-mac-release]");
-    if (stats.mac && link) {
+    if (stats.mac && link && bar && status) {
       link.href = stats.mac;
-      link.querySelector("b").textContent = "Download for Mac";
-    } else if (link) {
-      link.querySelector("b").textContent = "No Mac installer yet · View releases";
+      bar.hidden = false;
+      status.hidden = true;
+    } else if (status) {
+      status.textContent = "No Mac installer is available yet.";
     }
   } catch {
     win.textContent = mac.textContent = "unavailable";
+    if (status) status.textContent = "Couldn’t check for a Mac installer. Try again later.";
   } finally { clearTimeout(timeout); }
 }
 refresh();

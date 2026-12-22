@@ -8,7 +8,7 @@ describe("Downloads on GitHub Pages",()=>{
   it("retains the links and instructions without starting the app runtime",()=>{
     const html = '<html><head><link rel="stylesheet" href="/main.css"><link rel="preload" as="script" href="/stale.js"><script src="/stale.js"></script></head><body>'+
       '<main><a href="'+releases+'/latest/download/PreClick-Setup.exe">Installer</a>'+
-      '<a href="'+releases+'/latest/download/PreClick-Windows.zip">ZIP</a>'+
+      '<section id="mac"><p data-mac-status></p><div data-mac-bar hidden></div></section>'+
       '<span data-download-count="windows"></span><span data-download-count="mac"></span>'+
       '<details id="iphone"><summary>Instructions</summary></details><section id="android"></section>'+
       '<a href="/shield/">Shield</a></main><script>self.__next_f.push([])</script></body></html>';
@@ -18,6 +18,9 @@ describe("Downloads on GitHub Pages",()=>{
     expect(result).toContain("Installer");
     expect(result).toContain("Instructions");
     expect(result).toContain("/download-ui.js");
+    for (const path of ["/latest/download/PreClick-Windows.zip", "#ask-preclick-on-windows"]) {
+      expect(()=>downloadDocument(html.replace("</main>", '<a href="'+path+'">Old link</a></main>'))).toThrow(/legacy/);
+    }
     expect(()=>downloadDocument("<html><body></body></html>")).toThrow(/Incomplete/);
   });
   it("counts desktop downloads separately and only links to our own published Mac release",async()=>{

@@ -1,16 +1,13 @@
 /* Shared navigation, alert feed, product pages and personal history */
-.section-link,.menu-trigger,.mobile-nav a,.explore-row,.explore-row a,.pill-action,.inline-action,.eyebrow,.feed-tools,.feed-tools label,.filters,.feed-meta,.paper h3,.source-label,.feed-list p,.quiz-header,.dashboard label{display:flex;align-items:center}
+.section-link,.menu-trigger,.mobile-nav a,.pill-action,.inline-action,.eyebrow,.feed-tools,.feed-tools label,.filters,.feed-meta,.paper h3,.source-label,.feed-list p,.quiz-header,.dashboard label{display:flex;align-items:center}
 .section-link{min-height:42px;white-space:nowrap;color:var(--secondary-ink);font-size:14px}
 .section-link:is(:hover,[aria-current]),.mobile-nav [aria-current]{color:var(--primary)}
 .section-link[aria-current]{box-shadow:inset 0 -2px var(--primary)}
 .masthead .menu-trigger{display:none}
 .mobile-nav a{border-bottom:1px solid var(--border);padding:14px 0;gap:12px;font-weight:650;font-size:15px}
 .mobile-nav a svg{color:var(--primary);width:20px}
-.explore-row{gap:10px;justify-content:center;margin:23px auto 0}
-.explore-row a{gap:7px;font-weight:720;font-size:13px;color:var(--primary);padding:10px 16px;background:var(--glass);border-radius:40px;border:1px solid var(--rim);backdrop-filter:blur(18px)}
-.explore-row svg,.inline-action svg,.paper a svg,.feed-list svg,.eyebrow svg,.pill-action svg,.feed-tools svg,.paper h3 svg{width:18px;height:18px}
-.explore-row svg:last-child{width:14px;opacity:.75}
-.explore-row a:hover,.filters button[aria-pressed="true"]{background:var(--card);box-shadow:var(--lift)}
+.inline-action svg,.paper a svg,.feed-list svg,.eyebrow svg,.pill-action svg,.feed-tools svg,.paper h3 svg{width:18px;height:18px}
+.filters button[aria-pressed="true"]{background:var(--card);box-shadow:var(--lift)}
 .hub{max-width:1100px;width:calc(100% - 64px);margin:0 auto;padding:52px 0 80px}
 .hub .hub-intro{max-width:730px;margin:32px auto 44px}
 .hub .hub-intro h1{font-size:clamp(38px,5vw,60px)}
@@ -122,15 +119,13 @@
  .info-grid{gap:16px;margin-top:18px}
  .dashboard{padding:18px 10px}
  .metrics{font-size:11px}
- .explore-row{margin-top:17px}
- .explore-row a{font-size:12px;padding:10px}
 }
 @media(max-width:425px){
  .masthead nav{gap:7px}
  .masthead .menu-trigger{padding-inline:3px}
 }
 @media(max-width:365px){
- .masthead nav .guide-button,.explore-row svg:last-child{display:none}
+ .masthead nav .guide-button{display:none}
  .masthead .history-link{font-size:12px;padding:0 8px}
  .masthead nav{gap:6px}
 }

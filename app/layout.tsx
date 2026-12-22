@@ -3,6 +3,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import "./preclick.css";
 import "./hub.css";
+import "./home.css";
 
 export const metadata: Metadata = {
   title: "PreClick AI | Check before you click",

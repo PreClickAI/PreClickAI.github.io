@@ -32,9 +32,11 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
         <span>PreClick <b>AI</b></span>
       </AppLink>
       <nav aria-label="Main">
-        {pages.map(([route,name]) => <AppLink key={route} className="section-link" href={pageHref(route)} aria-current={current === route ? "page" : undefined}>{name}</AppLink>)}
+        {current === "check" ?
+          <AppLink className="home-download" href={pageHref("download")}><Download />Download</AppLink> :
+          pages.map(([route,name]) => <AppLink key={route} className="section-link" href={pageHref(route)} aria-current={current === route ? "page" : undefined}>{name}</AppLink>)}
         <button className="guide-button" type="button" onClick={() => dialog.current?.showModal()} aria-label="How it works" title="How it works">
-          <CircleHelp />
+          <CircleHelp />{current === "check" && <span>How it works</span>}
         </button>
         <AppLink className="history-link" href={history ? "/" : "/history/"}>
           {history ? <><ScanLine />New check</> : <><History />History{count > 0 && <small>{count}</small>}</>}
@@ -63,7 +65,7 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
             : "Checks use our server and may use connected analysis services. Avoid sharing personal information or passwords."}</p>
           <p>History keeps up to 50 results and short labels here, including message previews. You can delete them in History.</p>
           <h3><ShieldCheck /> Windows downloads</h3>
-          <p>The Windows app checks new files while open. GitHub counts installer and portable ZIP downloads, including repeats. Page visits and extension downloads are excluded.</p>
+          <p>The Windows app checks new files while open. The counter includes past Windows releases and repeat downloads. Page visits and extension downloads are excluded.</p>
           <p>PreClick Shield can pause some suspicious transfers. Fast downloads can finish first. Turn on link warnings to review misleading addresses before opening them.</p>
           <p>For the extension, extract its ZIP and follow the included instructions. Install it only if your device permits local extensions.</p>
           <h3><ShieldCheck /> Before you act</h3>

@@ -9,8 +9,8 @@
 .copy :global(.download-bar){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:12px;margin-top:18px}
 .copy :global(.download-bar a){background:#fafafa;color:#111;border:0;border-radius:999px;padding:15px 22px;display:inline-flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
 .copy :global(.download-bar span),.copy :global(.download-win p){color:#bcbcbc;font-size:12px;line-height:1.5}
-.copy :global(.extra-downloads){display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
-.copy :global(.extra-downloads a){color:#fff;text-decoration:underline;text-underline-offset:4px}
+.copy :global(.download-bar[hidden]){display:none}
+.copy :global([data-mac-status]){margin-top:16px;font-size:15px}
 @media(max-width:800px){.page{grid-template-columns:1fr;min-height:auto;gap:28px}.copy{grid-row:1}.art{min-height:0;aspect-ratio:1/1.05}.preview{padding:18px}.prompt{padding:18px}}
 
 .page{display:block}

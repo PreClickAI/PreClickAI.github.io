@@ -12,12 +12,14 @@ export function downloadDocument(html) {
   // Fail the build rather than ship a blank shell if the framework export changes.
   for (const required of [
     'href="https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Setup.exe"',
-    'href="https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Windows.zip"',
+    'id="mac"', 'data-mac-status', 'data-mac-bar',
     'data-download-count="windows"', 'data-download-count="mac"', 'id="iphone"', 'id="android"',
     'href="/shield/"', '<summary', 'src="/download-ui.js"', '</main>',
   ]) {
     if (!page.includes(required)) throw new Error("Incomplete downloads document. Missing " + required);
   }
+  if (/PreClick-Windows\.zip|portable zip|set up ask preclick|#ask-preclick-on-windows/i.test(page))
+    throw new Error("Unexpected legacy download link.");
   if (page.match(/<script\b/gi)?.length !== 1 || page.includes("self.__next_f"))
     throw new Error("Unexpected framework scripts in the static downloads document.");
   return page;

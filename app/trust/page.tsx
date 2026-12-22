@@ -4,7 +4,6 @@ import { LockKeyhole, ArrowUpRight, BadgeCheck, Fingerprint, FileSearch, Radio, 
 import { localMode } from "@/lib/mode";
 
 export const metadata: Metadata = { title: "Trust Center · PreClick AI" };
-const repo="https://github.com/PreClickAI/PreClickAI.github.io";
 export default function Trust(){
  return <>
   <SiteNav current="trust"/>
@@ -35,15 +34,13 @@ export default function Trust(){
       <section className="paper"><Radio/><h2>Data and corrections</h2>
         <p><a href="/radar/">Scam Radar</a> lists selected <a href="https://consumer.ftc.gov/consumer-alerts">FTC consumer alerts</a> and <a href="https://www.ic3.gov/PSA">FBI IC3 advisories</a>. Dates belong to the publishers. PreClick adds its own tips. Listing an alert does not imply endorsement.</p>
         <p>The public link and QR checks compare the exact hostname with a snapshot of <a href="https://github.com/0xDanielLopez/phishunt-feed">Phishunt’s recent reports (CC0)</a>. Different pages can share a host. Lists older than 48 hours are skipped. No match cannot establish safety.</p>
-        <p>Report mistakes to the original publisher or <a href={repo+"/issues"}>open a public project issue</a>. Leave out private details, screenshots, secret keys and live suspicious links.</p>
+        <p>Report mistakes to the original publisher. Leave out private details, screenshots, secret keys and live suspicious links.</p>
       </section>
       <section className="paper"><ScrollText/><h2>Source and releases</h2>
-        <p>Review the public source, changes and packaging steps before installing. Shield is packaged separately with the website. The desktop releases have their own installers and version numbers.</p>
+        <p>Browser checks run from code delivered to your device. The Windows button downloads an unsigned installer from GitHub Releases. Check macOS availability on the Downloads page. PreClick Shield has a separate installation process.</p>
         <div className="resource-links">
-          <a href={repo}>Source repository <ArrowUpRight/></a>
-          <a href={repo+"/releases"}>Desktop release notes <ArrowUpRight/></a>
-          <a href={repo+"/tree/main/extension"}>Shield source &amp; manifest <ArrowUpRight/></a>
-          <a href={repo+"/actions"}>Build and test history <ArrowUpRight/></a>
+          <a href={localMode ? "/downloads/" : "/download/"}>Desktop and mobile downloads <ArrowUpRight/></a>
+          <a href="/shield/">PreClick Shield <ArrowUpRight/></a>
         </div>
       </section>
     </div>
