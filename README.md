@@ -35,7 +35,7 @@ The [Trust Center](https://vexscan.github.io/trust/) explains storage, permissio
 
 ## Windows download monitor and browser extension
 
-[Download the Windows installer](https://github.com/VexScan/vexscan.github.io/releases/latest/download/PreClick-Setup.exe). Close any older copy first. Use Windows 10 or 11 with .NET Framework 4.8. The app is unsigned. The personal startup shortcut is opt-in via the setup wizard or the checkbox in the app. Minimize to keep checking. Close the window to stop. Uninstall from Installed apps.
+[Download the Windows installer](https://github.com/VexScan/vexscan.github.io/releases/latest/download/VexScan-Setup.exe). Close any older copy first. Use Windows 10 or 11 with .NET Framework 4.8. The app is unsigned. The personal startup shortcut is opt-in via the setup wizard or the checkbox in the app. Minimize to keep checking. Close the window to stop. Uninstall from Installed apps.
 
 Starting in v1.2.0, the Windows app checks GitHub for stable releases on launch and every 24 hours while open. Checks send no filenames or scan results. Turn off **Check for updates automatically** to use only the manual **Check for updates** button. **View release** opens the release on GitHub. To upgrade, close PreClick and run the new installer or extract the new portable ZIP into your portable folder. PreClick never downloads or installs a new version on its own.
 
