@@ -6,11 +6,11 @@ import "./hub.css";
 import "./home.css";
 
 export const metadata: Metadata = {
-  title: "PreClick AI | Check before you click",
+  title: "VexScan | Check before you click",
   description: "Spot warning signs in links, messages, QR codes, screenshots and files.",
-  applicationName: "PreClick AI",
+  applicationName: "VexScan",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "PreClick AI" },
+  appleWebApp: { capable: true, title: "VexScan" },
 };
 
 export const viewport: Viewport = {
