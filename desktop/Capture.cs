@@ -96,7 +96,8 @@ namespace PreClick {
             Cursor=Forms.Cursors.Cross;
             KeyPreview=true;
             AccessibleName="Drag around the text. Press Escape to cancel.";
-            KeyDown+=delegate(object o,Forms.KeyEventArgs e) { if(e.KeyCode==Forms.Keys.Escape) DialogResult=Forms.DialogResult.Cancel; };
+            Shown+=delegate { Activate(); Focus(); };
+            KeyDown+=delegate(object o,Forms.KeyEventArgs e) { if(e.KeyCode==Forms.Keys.Escape) { e.Handled=true; e.SuppressKeyPress=true; CancelPick(); } };
             Deactivate+=delegate { if (Visible && DialogResult==Forms.DialogResult.None) DialogResult=Forms.DialogResult.Cancel; };
             MouseDown+=delegate(object o,Forms.MouseEventArgs e) {
                 if (e.Button!=Forms.MouseButtons.Left) { DialogResult=Forms.DialogResult.Cancel; return; }
@@ -111,6 +112,15 @@ namespace PreClick {
                 Area=Rectangle.Intersect(Forms.SystemInformation.VirtualScreen, DragBounds(PointToScreen(start),PointToScreen(e.Location)));
                 DialogResult=Area.Width>=10 && Area.Height>=10 ? Forms.DialogResult.OK : Forms.DialogResult.Cancel;
             };
+        }
+        private void CancelPick() {
+            dragging=false; Capture=false; Area=Rectangle.Empty;
+            DialogResult=Forms.DialogResult.Cancel;
+            Close();
+        }
+        protected override bool ProcessCmdKey(ref Forms.Message msg, Forms.Keys keyData) {
+            if ((keyData & Forms.Keys.KeyCode)==Forms.Keys.Escape) { CancelPick(); return true; }
+            return base.ProcessCmdKey(ref msg,keyData);
         }
         protected override void OnPaint(Forms.PaintEventArgs e) {
             base.OnPaint(e);
