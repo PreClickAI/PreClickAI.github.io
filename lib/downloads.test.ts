@@ -11,7 +11,7 @@ describe("Downloads on GitHub Pages",()=>{
       '<section id="mac"><p data-mac-status></p><div data-mac-bar hidden></div></section>'+
       '<span data-download-count="windows"></span><span data-download-count="mac"></span>'+
       '<details id="iphone"><summary>Instructions</summary></details><section id="android"></section>'+
-      '<a href="/shield/">Shield</a></main><script>self.__next_f.push([])</script></body></html>';
+      '<section id="shield">VexShield · IN DEVELOPMENT</section></main><script>self.__next_f.push([])</script></body></html>';
     const result = downloadDocument(html);
     expect(result).not.toContain("stale.js");
     expect(result).toContain("main.css");
