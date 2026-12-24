@@ -34,7 +34,7 @@ export function RadarFeed({feed}:{feed:Feed}) {
       {filtered.map(a=><article key={a.link}>
         <div className="source-label"><strong data-source={a.source}>{a.source==="IC3"?"FBI IC3":"FTC"}</strong><time dateTime={a.day}>{date.format(new Date(a.day))}</time></div>
         <div><h2><a href={a.link} target="_blank" rel="noreferrer">{a.title} <ArrowUpRight/></a></h2>
-          <p><ShieldCheck/> <span><b>PreClick tip</b> · {tip(a.title)}</span></p></div>
+          <p><ShieldCheck/> <span><b>VexScan tip</b> · {tip(a.title)}</span></p></div>
       </article>)}
       {!filtered.length && <div className="no-matches"><h2>No matching alerts</h2><button className="pill-action" onClick={()=>{setSource("All");setQuery("");}}>Show all alerts</button></div>}
     </section>
