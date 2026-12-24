@@ -44,7 +44,7 @@ function useDownloads() {
 
 export function WindowsCount() {
   const { count } = useDownloads();
-  return <span title="Windows downloads across all releases">Downloads: <strong data-download-count="windows">{count}</strong></span>;
+  return <span title="Latest Windows installer asset downloads; repeat downloads may count">Latest installer downloads: <strong data-download-count="windows">{count}</strong></span>;
 }
 
 function MacDownload() {
@@ -56,7 +56,7 @@ function MacDownload() {
     </p>
     <div className="download-bar" data-mac-bar="" hidden={!mac}>
       <a href={mac || undefined} data-mac-release=""><Monitor />Download for Mac<Download /></a>
-      <span>Downloads: <strong data-download-count="mac">{macCount}</strong></span>
+      <span>Latest installer downloads: <strong data-download-count="mac">{macCount}</strong></span>
       <p>macOS 13+ · Intel &amp; Apple Silicon · Early version, not notarized · Basic filename and URL checks only</p>
     </div>
   </>;
