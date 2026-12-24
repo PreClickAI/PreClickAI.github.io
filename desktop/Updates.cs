@@ -9,16 +9,16 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-[assembly: AssemblyTitle("PreClick AI")]
-[assembly: AssemblyProduct("PreClick AI")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyTitle("VexScan")]
+[assembly: AssemblyProduct("VexScan")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
-namespace PreClick {
+namespace VexScan {
     internal static class Updates {
-        private const string Api = "https://api.github.com/repos/PreClickAI/PreClickAI.github.io/releases/latest";
-        private const string ReleaseRoot = "https://github.com/PreClickAI/PreClickAI.github.io/releases/tag/windows-v";
+        private const string Api = "https://api.github.com/repos/VexScan/vexscan.github.io/releases/latest";
+        private const string ReleaseRoot = "https://github.com/VexScan/vexscan.github.io/releases/tag/windows-v";
         private static readonly Version Compiled = Assembly.GetExecutingAssembly().GetName().Version;
         internal static readonly Version Current = new Version(Compiled.Major, Compiled.Minor, Compiled.Build);
 
@@ -47,7 +47,7 @@ namespace PreClick {
                 !Regex.IsMatch(release.Tag, @"\Awindows-v[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z") ||
                 !Version.TryParse(release.Tag.Substring("windows-v".Length), out version) ||
                 release.Tag != "windows-v" + version.ToString(3) || release.Assets == null ||
-                !Array.Exists(release.Assets, a => a != null && a.Name == "PreClick-Setup.exe" && a.State == "uploaded"))
+                !Array.Exists(release.Assets, a => a != null && a.Name == "VexScan-Setup.exe" && a.State == "uploaded"))
                 throw new InvalidDataException("No stable Windows release found.");
             return version;
         }
@@ -59,7 +59,7 @@ namespace PreClick {
             using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })) {
                 client.Timeout = TimeSpan.FromSeconds(12);
                 client.MaxResponseContentBufferSize = 512 * 1024;
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("PreClickAI-UpdateCheck");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("VexScan-UpdateCheck");
                 client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
                 using (var response = await client.GetAsync(Api, cancel).ConfigureAwait(false)) {
                     if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException("GitHub unavailable.");

@@ -12,7 +12,7 @@ using Windows.Media.Ocr;
 using Windows.Storage.Streams;
 using Forms = System.Windows.Forms;
 
-namespace PreClick {
+namespace VexScan {
     // A single Windows hotkey. There is no keyboard hook or clipboard listener.
     internal sealed class Shortcut : IDisposable {
         internal const string Label = "Ctrl + Alt + P";

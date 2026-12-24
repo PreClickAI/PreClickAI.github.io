@@ -7,7 +7,7 @@ import { publishDownloadPage } from "./static-download.mjs";
 const require = createRequire(import.meta.url);
 // Use the same audited source tree for the web download and future Windows releases.
 const files = readdirSync("extension").filter(file => /\.(js|mjs|json|html|css|png|txt)$/.test(file)).sort();
-const archive = "../public/PreClick-Browser.zip";
+const archive = "../public/VexScan-Browser.zip";
 if (process.platform === "win32") {
   execFileSync("tar.exe", ["-a", "-cf", archive, ...files], {cwd: "extension"});
 } else {

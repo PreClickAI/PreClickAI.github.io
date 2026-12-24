@@ -7,7 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Controls;
 
-namespace PreClick {
+namespace VexScan {
     internal static partial class Tests {
         static void Expect(bool ok, string note) {
             if (!ok) throw new Exception("Failed test: " + note);
@@ -35,10 +35,10 @@ namespace PreClick {
                 Console.WriteLine("GitHub stable version  " + Updates.Latest(CancellationToken.None).GetAwaiter().GetResult());
                 return;
             }
-            const string sampleRelease = "{\"tag_name\":\"windows-v1.10.0\",\"prerelease\":false,\"draft\":false,\"assets\":[{\"name\":\"PreClick-Setup.exe\",\"state\":\"uploaded\"}]}";
+            const string sampleRelease = "{\"tag_name\":\"windows-v1.10.0\",\"prerelease\":false,\"draft\":false,\"assets\":[{\"name\":\"VexScan-Setup.exe\",\"state\":\"uploaded\"}]}";
             var latest = Updates.ReadVersion(System.Text.Encoding.UTF8.GetBytes(sampleRelease));
             Expect(latest > new Version("1.2.0") && latest == new Version("1.10.0"), "Numeric release version comparison");
-            Expect(Updates.ReviewPage(latest) == "https://github.com/PreClickAI/PreClickAI.github.io/releases/tag/windows-v1.10.0", "Release page is restricted to PreClick AI");
+            Expect(Updates.ReviewPage(latest) == "https://github.com/VexScan/vexscan.github.io/releases/tag/windows-v1.10.0", "Release page is restricted to VexScan");
             foreach (var invalid in new[] { sampleRelease.Replace("false","true"), sampleRelease.Replace("uploaded","pending"),
                 sampleRelease.Replace("1.10.0","1.10.0-beta"), sampleRelease.Replace("1.10.0","../other"), sampleRelease.Replace("Setup","Other") }) {
                 bool rejected = false;
@@ -57,7 +57,7 @@ namespace PreClick {
             var messages = new ConcurrentQueue<string>();
             using(var watch = new FolderWatch(folder,delegate(Finding f) { messages.Enqueue("done " + f.Name); list.Add(f); },
                 delegate(string name) { messages.Enqueue("checking " + name); })) {
-                File.WriteAllText(partial,"Harmless PreClick test document.");
+                File.WriteAllText(partial,"Harmless VexScan test document.");
                 Directory.CreateDirectory(Path.Combine(folder,"sub"));
                 File.WriteAllText(Path.Combine(folder,"sub","child.txt"),"not watched");
                 Expect(!list.TryTake(out item,2700),"No previous, nested or partial downloads checked");
@@ -83,7 +83,7 @@ namespace PreClick {
             Expect(Checks.Describe("demo.pdf",sample,-1,false).Status == "Limited check", "Antimalware failure is visible");
             var scratch = Path.Combine(folder,"test-shortcuts");
             Directory.CreateDirectory(scratch);
-            var preference = new StartPreference(scratch, Path.GetFullPath("build/PreClick.exe"));
+            var preference = new StartPreference(scratch, Path.GetFullPath("build/VexScan.exe"));
             Expect(!preference.Enabled, "Sign-in is opt-in");
             preference.Set(true);
             Expect(preference.Enabled, "Minimized shortcut verified in scratch folder");

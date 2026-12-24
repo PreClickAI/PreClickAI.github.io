@@ -27,9 +27,9 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
   const history = current === "history";
   return (
     <header className="masthead">
-      <AppLink className="brand" href="/" aria-label="PreClick AI home">
+      <AppLink className="brand" href="/" aria-label="VexScan home">
         <Image src="/mark-192.png" width={42} height={42} alt="" unoptimized />
-        <span>PreClick <b>AI</b></span>
+        <span>Vex<b>Scan</b></span>
       </AppLink>
       <nav aria-label="Main">
         {current === "check" ?
@@ -46,7 +46,7 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
       <dialog ref={menu} aria-label="Navigation" className="guide mobile-nav" onClick={e => { if (e.target === menu.current) menu.current.close(); }}>
         <div>
           <button type="button" aria-label="Close navigation" className="close-guide" onClick={() => menu.current?.close()}><X /></button>
-          <h2>Explore PreClick</h2>
+          <h2>Explore VexScan</h2>
           <AppLink href="/"><ScanLine/> Check something</AppLink>
           {pages.map(([route,name,Icon])=><AppLink key={route} href={pageHref(route)} aria-current={current===route?"page":undefined}><Icon/>{name}</AppLink>)}
           <AppLink href="/history/"><History/> Dashboard &amp; history</AppLink>
@@ -56,9 +56,9 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
         onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
         <div>
           <button type="button" aria-label="Close" className="close-guide" onClick={() => dialog.current?.close()}><X /></button>
-          <h2 id="about-title">How PreClick works</h2>
+          <h2 id="about-title">How VexScan works</h2>
           <h3><ScanLine /> Look for warning signs</h3>
-          <p>Choose what to check. PreClick looks for misleading addresses, suspicious wording and disguised file types. It never follows a link or runs a file.</p>
+          <p>Choose what to check. VexScan looks for misleading addresses, suspicious wording and disguised file types. It never follows a link or runs a file.</p>
           <h3><LockKeyhole /> Your privacy</h3>
           <p>{localMode
             ? "Checks run in this browser. Your files and messages stay on this device. Screenshot checks read English text only."
@@ -66,7 +66,7 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
           <p>History keeps up to 50 results and short labels here, including message previews. You can delete them in History.</p>
           <h3><ShieldCheck /> Windows downloads</h3>
           <p>The Windows app checks new files while open. The counter includes past Windows releases and repeat downloads. Page visits and extension downloads are excluded.</p>
-          <p>PreClick Shield can pause some suspicious transfers. Fast downloads can finish first. Turn on link warnings to review misleading addresses before opening them.</p>
+          <p>VexScan Shield can pause some suspicious transfers. Fast downloads can finish first. Turn on link warnings to review misleading addresses before opening them.</p>
           <p>For the extension, extract its ZIP and follow the included instructions. Install it only if your device permits local extensions.</p>
           <h3><ShieldCheck /> Before you act</h3>
           <p>A check can miss scams and malware. If you’re unsure, verify the request directly with the sender through a contact you already trust.</p>

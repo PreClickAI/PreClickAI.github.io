@@ -4,7 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace PreClick {
+namespace VexScan {
     internal sealed class Finding {
         public readonly string Name, Status, Detail;
         public readonly bool Warning;
@@ -58,7 +58,7 @@ namespace PreClick {
         private static int WindowsCheck(byte[] bytes, string name) {
             IntPtr ctx = IntPtr.Zero;
             try {
-                if (AmsiInitialize("PreClick AI", out ctx) != 0) return -1;
+                if (AmsiInitialize("VexScan", out ctx) != 0) return -1;
                 try {
                     int result;
                     return AmsiScanBuffer(ctx, bytes, (uint)bytes.Length, name, IntPtr.Zero, out result) == 0 ? result : -1;

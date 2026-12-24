@@ -9,7 +9,7 @@ export async function checkSafeBrowsing(url: string): Promise<Signal[]> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        client: { clientId: "preclick", clientVersion: "0.1" },
+        client: { clientId: "vexscan", clientVersion: "0.1" },
         threatInfo: {
           threatTypes: ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE", "POTENTIALLY_HARMFUL_APPLICATION"],
           platformTypes: ["ANY_PLATFORM"],

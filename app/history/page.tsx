@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { HistoryList, HistorySummary } from "@/components/history-list";
 import { SiteNav } from "@/components/site-nav";
 
-export const metadata: Metadata = { title: "History · PreClick AI" };
+export const metadata: Metadata = { title: "History · VexScan" };
 
 export default function HistoryPage() {
   return (

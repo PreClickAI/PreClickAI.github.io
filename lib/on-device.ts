@@ -32,7 +32,7 @@ export async function checkFile(file: File, progress: (message: string) => void)
     hash.update(new Uint8Array(await file.slice(offset, end).arrayBuffer()));
     if (file.size > 8 * chunk) progress(`Fingerprinting · ${Math.floor(end / file.size * 100)}%`);
   }
-  signals.push({ source: "device", level: "safe", message: "PreClick checked the file name and header and calculated its fingerprint. This check does not scan for viruses." });
+  signals.push({ source: "device", level: "safe", message: "VexScan checked the file name and header and calculated its fingerprint. This check does not scan for viruses." });
   const verdict = mergeSignals(signals);
   if (verdict.level === "safe") verdict.advice = "Only the file name and header were checked. Scan it with your antivirus before opening.";
   return { ...verdict, sha256: bytesToHex(hash.digest()) };

@@ -10,7 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
-namespace PreClick {
+namespace VexScan {
     // These checks are independent of the AI response. Neither follows links nor runs commands.
     internal sealed class TextRisk {
         internal const int Limit = 3500;

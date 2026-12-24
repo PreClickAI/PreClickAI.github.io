@@ -11,7 +11,7 @@ using System.Windows.Media;
 using System.Web.Script.Serialization;
 using Drawing=System.Drawing;
 
-namespace PreClick {
+namespace VexScan {
     internal static partial class Tests {
         const string Example = "URGENT! Your account will be locked. Share your verification code at https://bit.ly/example to keep access.";
         const string Answer = "This message pressures you to share a code. A code can let someone into your account. Open your bank’s app directly instead.";
@@ -69,7 +69,7 @@ namespace PreClick {
             using (var g=Drawing.Graphics.FromImage(bitmap))
             using (var font=new Drawing.Font("Arial",26)) {
                 g.Clear(Drawing.Color.White);
-                g.DrawString("PreClick sample text 123",font,Drawing.Brushes.Black,9,25);
+                g.DrawString("VexScan sample text 123",font,Drawing.Brushes.Black,9,25);
                 var capture=Task.Run(()=>Snip.Read(bitmap)).GetAwaiter().GetResult();
                 Expect(capture.Preview!=null && capture.Preview.IsFrozen,"Local screenshot preview built from a synthetic image");
                 if (capture.Error!=null) Console.WriteLine("OCR unavailable on this host. Manual paste enabled.");
@@ -79,7 +79,7 @@ namespace PreClick {
             using (var tray=new System.Windows.Forms.ContextMenuStrip())
             using (var helper=new Assistant(app.View,settings)) {
                 helper.AddToTray(tray);
-                Expect(tray.Items[0].Text=="Ask PreClick" && tray.Items[1].Text.Contains(Shortcut.Label),"Tray exposes the assistant and shortcut toggle");
+                Expect(tray.Items[0].Text=="Ask VexScan" && tray.Items[1].Text.Contains(Shortcut.Label),"Tray exposes the assistant and shortcut toggle");
             }
             var review=new ReviewWindow(app.View,settings);
             review.Hint(true);
@@ -110,7 +110,7 @@ namespace PreClick {
             Expect(!settings.Connected,"AI settings can disconnect");
             view.Close();
             if (Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT")=="github-hosted") {
-                using (var source=new HwndSource(new HwndSourceParameters("PreClick hotkey test") {WindowStyle=0,ParentWindow=new IntPtr(-3)}))
+                using (var source=new HwndSource(new HwndSourceParameters("VexScan hotkey test") {WindowStyle=0,ParentWindow=new IntPtr(-3)}))
                 using (var shortcut=new Shortcut(source,delegate {})) {
                     Expect(shortcut.Set(true) && shortcut.Active && shortcut.Set(false) && !shortcut.Active,"Windows shortcut registers and unregisters on an isolated runner");
                 }

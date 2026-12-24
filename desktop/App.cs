@@ -11,7 +11,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
 
-namespace PreClick {
+namespace VexScan {
     internal sealed class MonitorWindow : IDisposable {
         [DllImport("shell32.dll")]
         private static extern int SHGetKnownFolderPath(ref Guid id, uint flags, IntPtr token, out IntPtr path);
@@ -87,7 +87,7 @@ namespace PreClick {
                 try { updatePreference.Set(auto.IsChecked == true); }
                 catch {
                     auto.IsChecked = updatePreference.Enabled;
-                    MessageBox.Show(View, "Could not save the update preference.", "PreClick AI");
+                    MessageBox.Show(View, "Could not save the update preference.", "VexScan");
                     return;
                 }
                 if (auto.IsChecked == true) { daily.Start(); CheckForUpdate(false); }
@@ -99,7 +99,7 @@ namespace PreClick {
                 if (offered == null) return;
                 string uri = Updates.ReviewPage(offered);
                 try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri) { UseShellExecute = true }); }
-                catch { MessageBox.Show(View, "Open " + uri + " in a browser to review this release.", "PreClick AI"); }
+                catch { MessageBox.Show(View, "Open " + uri + " in a browser to review this release.", "VexScan"); }
             };
             rows = Control<StackPanel>("Results");
             Control<TextBlock>("Folder").Text = dir ?? "Downloads folder unavailable";
@@ -111,7 +111,7 @@ namespace PreClick {
                     try { preference.Set(startupBox.IsChecked == true); }
                     catch {
                         startupBox.IsChecked = preference.Enabled;
-                        MessageBox.Show(View, "Could not change the startup shortcut. Check your Windows startup permissions.", "PreClick AI");
+                        MessageBox.Show(View, "Could not change the startup shortcut. Check your Windows startup permissions.", "VexScan");
                     }
                 };
             } else { startupBox.IsEnabled = false; }
@@ -120,8 +120,8 @@ namespace PreClick {
                 Control<StackPanel>("Empty").Visibility = Visibility.Visible;
             };
             Control<Button>("OpenWeb").Click += delegate {
-                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://preclickai.github.io/") { UseShellExecute = true }); }
-                catch { MessageBox.Show(View, "Visit https://preclickai.github.io/ in your browser.", "PreClick AI"); }
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://vexscan.github.io/") { UseShellExecute = true }); }
+                catch { MessageBox.Show(View, "Visit https://vexscan.github.io/ in your browser.", "VexScan"); }
             };
             SystemEvents.UserPreferenceChanged += ThemeChanged;
         }
@@ -132,10 +132,10 @@ namespace PreClick {
             Control<DockPanel>("UpdatePanel").Visibility = fresh || manual ? Visibility.Visible : Visibility.Collapsed;
             Control<Button>("ReviewUpdate").Visibility = fresh ? Visibility.Visible : Visibility.Collapsed;
             Control<TextBlock>("UpdateStatus").Text = fresh
-                ? "Version " + latest + " is available. Close PreClick before running the new installer."
+                ? "Version " + latest + " is available. Close VexScan before running the new installer."
                 : "You’re up to date. Installed version " + Updates.Current + ".";
             if (notify && tray.Visible && View.WindowState == WindowState.Minimized)
-                tray.ShowBalloonTip(6000, "PreClick AI update available", "Open PreClick to review version " + latest + ".", Forms.ToolTipIcon.Info);
+                tray.ShowBalloonTip(6000, "VexScan update available", "Open VexScan to review version " + latest + ".", Forms.ToolTipIcon.Info);
         }
         private async void CheckForUpdate(bool manual) {
             if (checking || lifetime.IsCancellationRequested) return;
@@ -167,7 +167,7 @@ namespace PreClick {
             Control<Button>("Pause").Content = button;
             Control<System.Windows.Shapes.Ellipse>("Dot").Fill = ColorOf(color);
             Control<TextBlock>("Hint").Text = hint;
-            tray.Text = "PreClick AI - " + state;
+            tray.Text = "VexScan - " + state;
         }
         internal void Start() {
             if (watch != null) return;
@@ -220,7 +220,7 @@ namespace PreClick {
             tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             tray.DoubleClick += delegate { View.WindowState = WindowState.Normal; View.Activate(); };
             var menu = new Forms.ContextMenuStrip();
-            menu.Items.Add("Show PreClick AI", null, delegate { View.WindowState = WindowState.Normal; View.Activate(); });
+            menu.Items.Add("Show VexScan", null, delegate { View.WindowState = WindowState.Normal; View.Activate(); });
             if (assistant != null) assistant.AddToTray(menu);
             menu.Items.Add("Pause or resume checks", null, delegate { if (watch == null) Start(); else Stop(); });
             menu.Items.Add("Exit", null, delegate { View.Close(); });
@@ -249,10 +249,11 @@ namespace PreClick {
         }
         [STAThread]
         public static void Main(string[] args) {
+            // Keep the single-instance lock and private settings path compatible with installed versions.
             bool first;
             bool minimized = Array.IndexOf(args, "--minimized") >= 0;
             using (var mutex = new System.Threading.Mutex(true, @"Local\PreClickAI_Downloads_v1", out first)) {
-                if (!first) { if (!minimized) MessageBox.Show("PreClick AI is already open. Check the taskbar.", "PreClick AI"); return; }
+                if (!first) { if (!minimized) MessageBox.Show("VexScan is already open. Check the taskbar.", "VexScan"); return; }
                 var startup = new StartPreference(Environment.GetFolderPath(Environment.SpecialFolder.Startup),
                     Assembly.GetExecutingAssembly().Location);
                 string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PreClick AI");

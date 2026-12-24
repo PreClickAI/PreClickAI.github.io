@@ -35,7 +35,7 @@ if (!param) {
 }
 let id = param && /^\d+$/.test(param) ? Number(param) : null;
 let action = false;
-function message(title, note, status = "PreClick AI") {
+function message(title, note, status = "VexScan") {
   el("title").textContent = title;
   el("note").textContent = note;
   el("state").textContent = status;
@@ -59,7 +59,7 @@ async function load() {
       if (await current()) break;
       id = null;
     }
-    if (id === null) return message("Download checks are on", "PreClick checks the names and addresses of new downloads locally. No transfers are waiting for your review.", "Browser protection");
+    if (id === null) return message("Download checks are on", "VexScan checks the names and addresses of new downloads locally. No transfers are waiting for your review.", "Browser protection");
   }
   const item = await current();
   if (!item) return message("Transfer no longer paused", "Check your browser’s downloads list for the current status.");
@@ -94,7 +94,7 @@ async function decide(choice) {
     else await chrome.downloads.resume(id);
     window.close();
   } catch {
-    message("Check your browser’s downloads", "The browser could not complete this action. PreClick cannot override browser safety settings.");
+    message("Check your browser’s downloads", "The browser could not complete this action. VexScan cannot override browser safety settings.");
   } finally { action = false; }
 }
 el("cancel").onclick = () => decide("cancel");

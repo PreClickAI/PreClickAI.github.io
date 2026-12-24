@@ -1,8 +1,9 @@
 // Register only after a user grants site access in the toolbar. The download check is independent.
 const sites = ["https://*/*","http://*/*"];
+// Keep registration IDs stable when users reload an existing unpacked extension.
 const scriptId="preclick-link-review";
 const alarm="preclick-radar";
-const origin="https://preclickai.github.io";
+const origin="https://vexscan.github.io";
 let queueSync=Promise.resolve();
 async function sync() {
   const linksEnabled=await chrome.permissions.contains({origins:sites});
@@ -64,7 +65,7 @@ async function pollRadar() {
     const {seenNotices}=await chrome.storage.local.get("seenNotices");
     const count=seenNotices ? ids.filter(id=>!seenNotices.includes(id)).length : 0;
     if (count) {
-      await chrome.notifications.create("radar-news",{type:"basic",title:"PreClick Scam Radar",iconUrl:"icon.png",
+      await chrome.notifications.create("radar-news",{type:"basic",title:"VexScan Scam Radar",iconUrl:"icon.png",
         message:count===1?"One new public alert. Open Radar to review it.":count+" new public alerts. Open Radar to review them."});
     }
     await chrome.storage.local.set({seenNotices:[...new Set([...ids,...(seenNotices||[])])].slice(0,100),radarChecked:Date.now(),radarUnavailable:false});

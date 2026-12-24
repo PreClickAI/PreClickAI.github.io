@@ -98,7 +98,7 @@ export function HistoryList() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{entries.length} saved check{entries.length === 1 ? "" : "s"}</p>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => download("preclick-history.json", exportJson(entries), "application/json")}>
+          <Button variant="outline" size="sm" onClick={() => download("vexscan-history.json", exportJson(entries), "application/json")}>
             <Download /> Export all
           </Button>
           <Button variant="destructive" size="sm" onClick={() => setConfirmClear(true)}>

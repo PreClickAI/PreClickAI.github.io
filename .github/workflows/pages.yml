@@ -1,4 +1,4 @@
-name: Publish PreClick
+name: Publish VexScan
 on:
   push:
     branches: [main]

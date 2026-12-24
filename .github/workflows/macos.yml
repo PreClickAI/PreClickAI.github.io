@@ -1,4 +1,4 @@
-name: Build PreClick for macOS
+name: Build VexScan for macOS
 on:
   pull_request:
     paths: ["macos/**", ".github/workflows/macos.yml"]
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: macos-package
-          path: build/PreClick-macOS.dmg
+          path: build/VexScan-macOS.dmg
           if-no-files-found: error
   release:
     if: startsWith(github.ref, 'refs/tags/macos-v')
@@ -32,4 +32,4 @@ jobs:
           name: macos-package
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" PreClick-macOS.dmg --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false --title "PreClick AI for macOS" --notes "Early macOS version, macOS 13+, Intel and Apple Silicon. Ad-hoc signed, not Apple notarized. Local filename and URL checks only; no antivirus scanning or automatic monitoring."
+        run: gh release create "$GITHUB_REF_NAME" VexScan-macOS.dmg --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false --title "VexScan for macOS" --notes "Early macOS version, macOS 13+, Intel and Apple Silicon. Ad-hoc signed, not Apple notarized. Local filename and URL checks only; no antivirus scanning or automatic monitoring."

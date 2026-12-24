@@ -1,5 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="PreClick AI • Download check"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="VexScan • Download check"
         WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" AllowsTransparency="True"
         Background="Transparent" Topmost="True" ShowActivated="False" SizeToContent="Height"
         Width="424" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
@@ -8,7 +8,7 @@
       <DockPanel Margin="0,0,0,12">
         <Button DockPanel.Dock="Right" Name="CloseButton" Padding="9,3" Content="✕" FontSize="14" ToolTip="Dismiss" AutomationProperties.Name="Dismiss"/>
         <Image Name="Logo" Height="30" Width="30" Margin="-3,0,5,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-        <TextBlock VerticalAlignment="Center" FontWeight="Bold" FontSize="16">PreClick <Run Foreground="{DynamicResource Accent}">AI</Run></TextBlock>
+        <TextBlock VerticalAlignment="Center" FontWeight="Bold" FontSize="16">Vex<Run Foreground="{DynamicResource Accent}">Scan</Run></TextBlock>
       </DockPanel>
       <TextBlock Name="Headline" FontWeight="SemiBold" FontSize="20" Margin="0,0,0,6"/>
       <TextBlock Name="Filename" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Foreground="{DynamicResource Muted}"/>
@@ -21,7 +21,7 @@
         <UniformGrid Name="Meter" Rows="1" Columns="5" Height="8" Margin="-2,8,-2,1"/>
       </StackPanel>
       <TextBlock Name="Details" Margin="0,10,0,0"/>
-      <TextBlock Name="Scope" Foreground="{DynamicResource Muted}" FontSize="13" Margin="0,9,0,1" Text="Already saved. PreClick won’t open or delete this file. The meter shows warning severity, not the chance of infection."/>
+      <TextBlock Name="Scope" Foreground="{DynamicResource Muted}" FontSize="13" Margin="0,9,0,1" Text="Already saved. VexScan won’t open or delete this file. The meter shows warning severity, not the chance of infection."/>
       <UniformGrid Name="Actions" Rows="1" Columns="2" Margin="0,16,0,0">
         <Button Name="Dismiss" Margin="0,0,5,0" Content="Dismiss" />
         <Button Name="Review" Margin="5,0,0,0" Background="#4D50DC" Foreground="White" Content="Review in app"/>

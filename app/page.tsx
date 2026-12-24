@@ -23,9 +23,9 @@ export default function Home() {
         </main>
       </div>
       <footer className="site-resources">
-        <nav aria-label="Explore PreClick">
+        <nav aria-label="Explore VexScan">
           <a href="/radar/"><Radar/> Scam Radar</a>
-          <a href="/shield/"><ShieldCheck/> PreClick Shield</a>
+          <a href="/shield/"><ShieldCheck/> VexScan Shield</a>
           <a href="/academy/"><GraduationCap/> Academy</a>
           <a href="/trust/"><BookOpenCheck/> Trust Center</a>
         </nav>

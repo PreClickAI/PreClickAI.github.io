@@ -8,7 +8,7 @@ export const kindLabel = (k: HistoryKind) => KIND_LABEL[k];
 export function formatReport(e: HistoryEntry): string {
   const v = e.verdict;
   const lines: string[] = [
-    "PreClick report",
+    "VexScan report",
     "===============",
     `Checked: ${new Date(e.at).toLocaleString()}`,
     `Type: ${KIND_LABEL[e.kind]}`,
@@ -36,10 +36,10 @@ export function formatReport(e: HistoryEntry): string {
 }
 
 export function exportJson(entries: HistoryEntry[], now = new Date()): string {
-  return JSON.stringify({ app: "PreClick", exportedAt: now.toISOString(), entries }, null, 2);
+  return JSON.stringify({ app: "VexScan", exportedAt: now.toISOString(), entries }, null, 2);
 }
 
 export function reportFileName(e: HistoryEntry): string {
   const d = new Date(e.at).toISOString().slice(0, 16).replace(/[:T]/g, "-");
-  return `preclick-${e.kind}-${e.verdict.level}-${d}.txt`;
+  return `vexscan-${e.kind}-${e.verdict.level}-${d}.txt`;
 }

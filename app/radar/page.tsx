@@ -4,7 +4,7 @@ import feed from "@/public/radar.json";
 import { RadarFeed } from "./radar-feed";
 import { BellRing, Radio } from "lucide-react";
 
-export const metadata: Metadata = { title: "Scam Radar · PreClick AI" };
+export const metadata: Metadata = { title: "Scam Radar · VexScan" };
 
 export default function RadarPage() {
   return <>

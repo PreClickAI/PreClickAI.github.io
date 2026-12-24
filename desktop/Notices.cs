@@ -8,7 +8,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace PreClick {
+namespace VexScan {
     internal sealed class Notices {
         private readonly Window main;
         private readonly ImageSource mark;

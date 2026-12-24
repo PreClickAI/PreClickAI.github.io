@@ -80,6 +80,6 @@ describe("report", () => {
   });
   it("exports valid JSON and a safe file name", () => {
     expect(JSON.parse(exportJson([e])).entries).toHaveLength(1);
-    expect(reportFileName(e)).toMatch(/^preclick-url-suspicious-2026-12-19-18-30\.txt$/);
+    expect(reportFileName(e)).toMatch(/^vexscan-url-suspicious-2026-12-19-18-30\.txt$/);
   });
 });

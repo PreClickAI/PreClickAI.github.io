@@ -49,7 +49,7 @@ export function fingerprints(raw) {
 
 async function get(url) {
   const response = await fetch(url,{
-    headers:{"User-Agent":"PreClick-Radar/1.0 (+https://preclickai.github.io/trust/)"},
+    headers:{"User-Agent":"VexScan-Radar/1.0 (+https://vexscan.github.io/trust/)"},
     signal:AbortSignal.timeout(17000), redirect:"error"
   });
   if (!response.ok || !response.body) throw new Error("HTTP "+response.status);
@@ -78,7 +78,7 @@ async function refresh() {
       console.warn(source,"unavailable, keeping dated notices.",error.message);
       let backup=prev;
       try {
-        const last=JSON.parse(await get("https://preclickai.github.io/radar.json"));
+        const last=JSON.parse(await get("https://vexscan.github.io/radar.json"));
         if (last.checked[source]>prev.checked[source] && Array.isArray(last.items)) backup=last;
       } catch { /* The repository also carries a fallback. */ }
       checked[source]=backup.checked[source] || "";

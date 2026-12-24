@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assess, browserAllows } from "../extension/rules.mjs";
 
-describe("PreClick download pre-check", () => {
+describe("VexScan download pre-check", () => {
   const url = "https://example.org/download/";
   it("leaves ordinary HTTPS transfers alone", () => {
     expect(assess({ url: url + "picture.png" }).score).toBe(0);

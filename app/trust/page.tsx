@@ -3,7 +3,7 @@ import { SiteNav } from "@/components/site-nav";
 import { LockKeyhole, ArrowUpRight, BadgeCheck, Fingerprint, FileSearch, Radio, Shield, ScrollText } from "lucide-react";
 import { localMode } from "@/lib/mode";
 
-export const metadata: Metadata = { title: "Trust Center · PreClick AI" };
+export const metadata: Metadata = { title: "Trust Center · VexScan" };
 export default function Trust(){
  return <>
   <SiteNav current="trust"/>
@@ -28,19 +28,19 @@ export default function Trust(){
       </section>
       <section className="paper"><Fingerprint/><h2>Desktop apps and AI</h2>
         <p>The unsigned Windows app watches newly completed downloads while running. It asks the Windows antimalware provider to check files up to 32 MiB when available. That provider controls its own cloud settings. GitHub update checks can be switched off.</p>
-        <p>Ask PreClick uses local screen text recognition. Only pressing Send shares reviewed text with Cloudflare Workers AI. Windows protects the token for your user account. Use Forget key to remove it. AI can give incorrect advice.</p>
+        <p>Ask VexScan uses local screen text recognition. Only pressing Send shares reviewed text with Cloudflare Workers AI. Windows protects the token for your user account. Use Forget key to remove it. AI can give incorrect advice.</p>
         <p>The Mac preview is ad-hoc signed and has no Apple notarization. It checks filenames and URL patterns manually.</p>
       </section>
       <section className="paper"><Radio/><h2>Data and corrections</h2>
-        <p><a href="/radar/">Scam Radar</a> lists selected <a href="https://consumer.ftc.gov/consumer-alerts">FTC consumer alerts</a> and <a href="https://www.ic3.gov/PSA">FBI IC3 advisories</a>. Dates belong to the publishers. PreClick adds its own tips. Listing an alert does not imply endorsement.</p>
+        <p><a href="/radar/">Scam Radar</a> lists selected <a href="https://consumer.ftc.gov/consumer-alerts">FTC consumer alerts</a> and <a href="https://www.ic3.gov/PSA">FBI IC3 advisories</a>. Dates belong to the publishers. VexScan adds its own tips. Listing an alert does not imply endorsement.</p>
         <p>The public link and QR checks compare the exact hostname with a snapshot of <a href="https://github.com/0xDanielLopez/phishunt-feed">Phishunt’s recent reports (CC0)</a>. Different pages can share a host. Lists older than 48 hours are skipped. No match cannot establish safety.</p>
         <p>Report mistakes to the original publisher. Leave out private details, screenshots, secret keys and live suspicious links.</p>
       </section>
       <section className="paper"><ScrollText/><h2>Source and releases</h2>
-        <p>Browser checks run from code delivered to your device. The Windows button downloads an unsigned installer from GitHub Releases. Check macOS availability on the Downloads page. PreClick Shield has a separate installation process.</p>
+        <p>Browser checks run from code delivered to your device. The Windows button downloads an unsigned installer from GitHub Releases. Check macOS availability on the Downloads page. VexScan Shield has a separate installation process.</p>
         <div className="resource-links">
           <a href={localMode ? "/downloads/" : "/download/"}>Desktop and mobile downloads <ArrowUpRight/></a>
-          <a href="/shield/">PreClick Shield <ArrowUpRight/></a>
+          <a href="/shield/">VexScan Shield <ArrowUpRight/></a>
         </div>
       </section>
     </div>

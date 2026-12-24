@@ -11,7 +11,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using Forms = System.Windows.Forms;
 
-namespace PreClick {
+namespace VexScan {
     internal sealed class Assistant : IDisposable {
         readonly Window main;
         readonly AiSettings settings;
@@ -36,7 +36,7 @@ namespace PreClick {
             main.Closed+=delegate { Dispose(); };
         }
         internal void AddToTray(Forms.ContextMenuStrip menu) {
-            menu.Items.Add("Ask PreClick",null,delegate { Open(false); });
+            menu.Items.Add("Ask VexScan",null,delegate { Open(false); });
             menu.Items.Add(traySwitch);
             menu.Items.Add(new Forms.ToolStripSeparator());
         }
@@ -44,7 +44,7 @@ namespace PreClick {
             if (hotkey==null || disposed) return;
             bool applied=hotkey.Set(on);
             var status=(TextBlock)main.FindName("ShortcutStatus");
-            string notice=applied ? "" : "Shortcut unavailable. Use Ask PreClick from the tray or free up Ctrl + Alt + P.";
+            string notice=applied ? "" : "Shortcut unavailable. Use Ask VexScan from the tray or free up Ctrl + Alt + P.";
             try {
                 if (settings.Shortcut!=hotkey.Active) settings.Shortcut=hotkey.Active;
             } catch { notice="Couldn’t save the shortcut setting. This change only applies until you exit."; }
@@ -73,7 +73,7 @@ namespace PreClick {
                 if (readSelection) current.Fill(text,"Highlighted text",null);
                 current.Focus();
             } catch {
-                if (!disposed) MessageBox.Show("Couldn’t read this selection. Open Ask PreClick and paste the text instead.","PreClick AI");
+                if (!disposed) MessageBox.Show("Couldn’t read this selection. Open Ask VexScan and paste the text instead.","VexScan");
             } finally { opening=false; }
         }
         public void Dispose() {

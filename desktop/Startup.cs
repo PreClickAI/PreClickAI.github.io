@@ -2,13 +2,13 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace PreClick {
+namespace VexScan {
     // A visible, per-user Windows shortcut. The checkbox is the only writer in the app.
     internal sealed class StartPreference {
         private readonly string link, program;
         internal StartPreference(string directory, string executable) {
             if (!String.IsNullOrWhiteSpace(directory))
-                link = Path.Combine(directory, "PreClick AI.lnk");
+                link = Path.Combine(directory, "VexScan.lnk");
             program = Path.GetFullPath(executable);
         }
         internal bool Enabled {
@@ -27,7 +27,7 @@ namespace PreClick {
                         item.TargetPath = program;
                         item.Arguments = "--minimized";
                         item.WorkingDirectory = Path.GetDirectoryName(program);
-                        item.Description = "Start PreClick AI minimized at sign-in";
+                        item.Description = "Start VexScan minimized at sign-in";
                         item.Save();
                     }
                     return String.Equals((string)item.TargetPath, program, StringComparison.OrdinalIgnoreCase)

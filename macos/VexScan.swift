@@ -28,7 +28,7 @@ struct ContentView: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("PreClick AI").font(.largeTitle.bold())
+            Text("VexScan").font(.largeTitle.bold())
             Text("Review before you open").foregroundStyle(.secondary)
             HStack {
                 TextField("https://example.com", text: $link)
@@ -46,6 +46,6 @@ struct ContentView: View {
         }
     }
 }
-@main struct PreClickApp: App {
+@main struct VexScanApp: App {
     var body: some Scene { WindowGroup { ContentView() } }
 }

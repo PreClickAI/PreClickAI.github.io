@@ -36,7 +36,7 @@
       if (!ok) throw new Error();
     }).catch(()=>{
       pending.delete(token);
-      window.alert("PreClick Shield stopped a suspicious link but could not display the review. Refresh the page and try again.");
+      window.alert("VexScan Shield stopped a suspicious link but could not display the review. Refresh the page and try again.");
     });
   }
   window.addEventListener("click",inspect,true);
