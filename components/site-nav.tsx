@@ -65,7 +65,7 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
             : "Checks use our server and may use connected analysis services. Avoid sharing personal information or passwords."}</p>
           <p>History keeps up to 50 results and short labels here, including message previews. You can delete them in History.</p>
           <h3><ShieldCheck /> Windows downloads</h3>
-          <p>The Windows app checks new files while open. The counter includes past Windows releases and repeat downloads. Page visits and extension downloads are excluded.</p>
+          <p>The Windows app checks new files while open. The counter shows the newest published Windows installer asset downloads, including repeat downloads. Page visits and extension downloads are excluded.</p>
           <p>VexScan Shield can pause some suspicious transfers. Fast downloads can finish first. Turn on link warnings to review misleading addresses before opening them.</p>
           <p>For the extension, extract its ZIP and follow the included instructions. Install it only if your device permits local extensions.</p>
           <h3><ShieldCheck /> Before you act</h3>
