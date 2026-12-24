@@ -1,4 +1,4 @@
-.page{background:#080808;color:#fafafa;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center;max-width:1440px;margin:0 auto;padding:clamp(20px,4vw,64px);min-height:calc(100vh - 90px);box-sizing:border-box}
+.page{background:transparent;border:1px solid #ffffff20;border-radius:24px;color:#fafafa;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center;max-width:1440px;margin:0 auto;padding:clamp(20px,4vw,64px);min-height:calc(100vh - 90px);box-sizing:border-box}
 .art{position:relative;overflow:hidden;min-height:460px;aspect-ratio:1;border-radius:24px;background:radial-gradient(ellipse at 15% 10%,#b8d9ff 0,transparent 45%),radial-gradient(ellipse at 85% 80%,#a9e4d8 0,transparent 55%),linear-gradient(145deg,#556caa,#a6b7ef);padding:7%;box-sizing:border-box;color:#142032}
 .prompt{background:#f8fafc;border-radius:22px;padding:24px;font-size:clamp(18px,2vw,28px);font-weight:600;box-shadow:0 12px 40px #253b6920}
 .window{margin:30px 0 0 8%;width:105%;background:#f7f9fc;border:1px solid #ffffffa0;border-radius:18px;box-shadow:0 24px 65px #1b315650;overflow:hidden}
@@ -28,6 +28,6 @@
 .art[data-platform="iPhone"] .window{width:66%;margin:18px auto 0;border:9px solid #e4eaf4;border-radius:36px}
 .art[data-platform="iPhone"] .preview{padding:16px}
 .install{background:#fafafa;color:#111;border:0;border-radius:999px;padding:15px 22px;font:inherit;font-weight:600;cursor:pointer}
-.installDialog{background:#171717;color:white;border:1px solid #555;border-radius:20px;padding:22px;max-width:440px;margin:16px 0 0;line-height:1.6}
+.installDialog{background:transparent;color:white;border:1px solid #ffffff30;border-radius:20px;padding:22px;max-width:440px;margin:16px 0 0;line-height:1.6}
 .installDialog a{display:inline-block;margin:6px 0 0;padding:10px 16px;border-radius:20px;background:white;color:black}
 @media(max-width:800px){.platform{grid-template-columns:1fr;gap:28px;margin-bottom:56px}.platform .copy{grid-row:1}.art[data-platform="iPhone"] .window{width:80%}}

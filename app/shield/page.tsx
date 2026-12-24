@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { SiteNav } from "@/components/site-nav";
 import { ArrowRight, BellRing, Download, MousePointerClick, ShieldCheck } from "lucide-react";
 import manifest from "@/extension/manifest.json";
-export const metadata:Metadata={title:"PreClick Shield · Chrome & Edge"};
+export const metadata:Metadata={title:"VexScan Shield · Chrome & Edge"};
 export default function ShieldPage(){
   return <>
     <SiteNav current="shield"/>
     <main className="hub">
       <header className="sweep shield-hero">
         <div><div className="eyebrow"><ShieldCheck/> Desktop browser extension · v{manifest.version}</div>
-          <h1>PreClick Shield</h1>
+          <h1>VexScan Shield</h1>
           <p>See where a suspicious link really leads before you open it. Get a second look at risky downloads.</p>
           <a className="pill-action" href="/PreClick-Browser.zip" download><Download/> Download Shield ZIP</a>
           <small>For Chrome and Edge · Manual installation</small>

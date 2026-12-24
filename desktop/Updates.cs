@@ -17,8 +17,8 @@ using System.Threading.Tasks;
 
 namespace PreClick {
     internal static class Updates {
-        private const string Api = "https://api.github.com/repos/PreClickAI/PreClickAI.github.io/releases/latest";
-        private const string ReleaseRoot = "https://github.com/PreClickAI/PreClickAI.github.io/releases/tag/windows-v";
+        private const string Api = "https://api.github.com/repos/VexScan/vexscan.github.io/releases/latest";
+        private const string ReleaseRoot = "https://github.com/VexScan/vexscan.github.io/releases/tag/windows-v";
         private static readonly Version Compiled = Assembly.GetExecutingAssembly().GetName().Version;
         internal static readonly Version Current = new Version(Compiled.Major, Compiled.Minor, Compiled.Build);
 

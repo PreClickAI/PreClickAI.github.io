@@ -49,7 +49,7 @@ jobs:
             --notes-file - <<'NOTES'
           **New in v1.3.0 — Ask PreClick**. Enable **Ctrl + Alt + P** in the app or right-click the PreClick icon in the Windows tray. Highlight a message and use the shortcut, or drag around the words on screen. Esc cancels.
 
-          The risk meter runs locally. For an optional AI explanation, [connect Cloudflare Workers AI](https://github.com/PreClickAI/PreClickAI.github.io#ask-preclick-on-windows). Review the text and remove private information before sending. Screenshots stay on your PC. AI can make mistakes.
+          The risk meter runs locally. For an optional AI explanation, [connect Cloudflare Workers AI](https://github.com/VexScan/vexscan.github.io#ask-preclick-on-windows). Review the text and remove private information before sending. Screenshots stay on your PC. AI can make mistakes.
 
           **To upgrade**, close PreClick first. Run **PreClick-Setup.exe** for an installed copy or extract **PreClick-Windows.zip** into your portable folder. The Windows 10/11 app is unsigned. It offers optional minimized startup, warns after files arrive and requests a Windows AMSI check up to 32 MiB when available.
 
