@@ -15,7 +15,7 @@ export function downloadDocument(html) {
     `href="${releases}/latest/download/${packageName}"`,
     'id="mac"', 'data-mac-status', 'data-mac-bar',
     'data-download-count="windows"', 'data-download-count="mac"', 'id="iphone"', 'id="android"',
-    'href="/shield/"', '<summary', 'src="/download-ui.js"', '</main>',
+    'id="shield"', 'VexShield', 'IN DEVELOPMENT', '<summary', 'src="/download-ui.js"', '</main>',
   ]) {
     if (!page.includes(required)) throw new Error("Incomplete downloads document. Missing " + required);
   }
