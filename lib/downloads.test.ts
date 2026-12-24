@@ -30,7 +30,8 @@ describe("Downloads on GitHub Pages",()=>{
       {assets:[{name:"PreClick-Setup.exe",download_count:6},{name:"PreClick-Windows.zip",download_count:3},
         {name:"PreClick-macOS.dmg",browser_download_url:"https://example.org",download_count:12},
         {name:"PreClick-macOS.dmg",browser_download_url:mac,download_count:4}]},
+      {assets:[{name:"PreClick-Setup.exe",download_count:99},{name:"PreClick-macOS.dmg",browser_download_url:mac,download_count:99}]},
     ])));
-    expect(await countDownloads(new AbortController().signal)).toEqual({total:9,mac,macTotal:4});
+    expect(await countDownloads(new AbortController().signal)).toEqual({total:6,mac,macTotal:4});
   });
 });
