@@ -1,5 +1,6 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { releases, packageName } from "../lib/release-data.mjs";
 
 // Pages navigates with normal links. Keep the generated markup and styles for
 // this route but don't boot the Next runtime, which could replace the entire
@@ -11,7 +12,7 @@ export function downloadDocument(html) {
     .replace("</body>",'<script type="module" src="/download-ui.js"></script></body>');
   // Fail the build rather than ship a blank shell if the framework export changes.
   for (const required of [
-    'href="https://github.com/PreClickAI/PreClickAI.github.io/releases/latest/download/PreClick-Setup.exe"',
+    `href="${releases}/latest/download/${packageName}"`,
     'id="mac"', 'data-mac-status', 'data-mac-bar',
     'data-download-count="windows"', 'data-download-count="mac"', 'id="iphone"', 'id="android"',
     'href="/shield/"', '<summary', 'src="/download-ui.js"', '</main>',
