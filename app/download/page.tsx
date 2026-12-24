@@ -43,7 +43,7 @@ export default function DownloadPage() {
         <div className={styles.copy}><h2>Get VexScan for Android</h2><p>Open this site in Chrome on Android. Tap the three-dot menu, choose <strong>Add to Home screen</strong> and select <strong>Install</strong> if offered. You can also create a shortcut.</p><AppLink className={styles.install} href="/">Open the web app</AppLink></div>
         <Preview platform="Android" />
       </section>
-      <section className={styles.copy}><h2>VexScan Shield</h2><p>Get optional link warnings, download reviews and Scam Radar notifications in Chrome or Edge on desktop.</p><a className={styles.install} href="/shield/">Get Shield</a></section>
+      <section id="shield" className={styles.platform}><Preview platform="Shield" /><div className={styles.copy}><h2>VexScan Shield</h2><p>Get optional link warnings, download reviews and Scam Radar notifications in Chrome or Edge on desktop.</p><a className={styles.install} href="/shield/">Get Shield</a></div></section>
     </main>
   </>;
 }
