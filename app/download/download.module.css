@@ -32,5 +32,9 @@
 .installDialog a{display:inline-block;margin:6px 0 0;padding:10px 16px;border-radius:20px;background:white;color:black}
 @media(max-width:800px){.platform{grid-template-columns:1fr;gap:28px;margin-bottom:56px}.platform .copy{grid-row:1}.art[data-platform="iPhone"] .window{width:80%}}
 
-/* Subtle frosted glass: blur only the background, never the content. */
-.platform{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.18);border-radius:24px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* Explicit blurred artwork layer also works when backdrop-filter cannot sample
+   the fixed negative-z-index page artwork. */
+.platform{position:relative;isolation:isolate;overflow:hidden;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:24px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.platform::before{content:"";position:absolute;inset:-36px;z-index:-1;pointer-events:none;background:url(/prism.webp) center / 100vw 100vh no-repeat; background-attachment:fixed;filter:blur(24px);opacity:.65}
+@media(prefers-color-scheme:dark){.platform{background:rgba(15,18,40,.18)}.platform::before{filter:invert(1) hue-rotate(180deg) saturate(1.4) blur(24px);opacity:.48}}
