@@ -31,3 +31,6 @@
 .installDialog{background:transparent;color:var(--foreground);border:1px solid #ffffff30;border-radius:20px;padding:22px;max-width:440px;margin:16px 0 0;line-height:1.6}
 .installDialog a{display:inline-block;margin:6px 0 0;padding:10px 16px;border-radius:20px;background:white;color:black}
 @media(max-width:800px){.platform{grid-template-columns:1fr;gap:28px;margin-bottom:56px}.platform .copy{grid-row:1}.art[data-platform="iPhone"] .window{width:80%}}
+
+/* Subtle frosted glass: blur only the background, never the content. */
+.platform{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.18);border-radius:24px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
