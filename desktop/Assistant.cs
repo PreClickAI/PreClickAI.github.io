@@ -55,10 +55,10 @@ namespace PreClick {
         }
         async void Open(bool readSelection) {
             if (disposed || opening) return;
-            if (review!=null && (!readSelection || review.Busy || review.View.IsActive)) { review.Focus(); return; }
+            if (review!=null && (!readSelection || review.Busy)) { review.Focus(); return; }
             opening=true;
             try {
-                string text=readSelection ? await Selection.Read() : "";
+                string text=readSelection && (review==null || !review.View.IsActive) ? await Selection.Read() : "";
                 if (disposed) return;
                 if (review==null) {
                     review=new ReviewWindow(main,settings);
@@ -143,7 +143,7 @@ namespace PreClick {
                 await Send();
             };
             View.PreviewKeyDown+=delegate(object sender,KeyEventArgs e) {
-                if (e.Key==Key.Escape) { e.Handled=true; View.Close(); }
+                if (e.Key==Key.Escape) { e.Handled=true; if (pending!=null) pending.Cancel(); else View.Close(); }
             };
             View.Closed+=delegate {
                 closed=true;
