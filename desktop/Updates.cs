@@ -47,7 +47,7 @@ namespace PreClick {
                 !Regex.IsMatch(release.Tag, @"\Awindows-v[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z") ||
                 !Version.TryParse(release.Tag.Substring("windows-v".Length), out version) ||
                 release.Tag != "windows-v" + version.ToString(3) || release.Assets == null ||
-                !Array.Exists(release.Assets, a => a != null && a.Name == "PreClick-Setup.exe" && a.State == "uploaded"))
+                !Array.Exists(release.Assets, a => a != null && a.Name == "VexScan-Setup.exe" && a.State == "uploaded"))
                 throw new InvalidDataException("No stable Windows release found.");
             return version;
         }
