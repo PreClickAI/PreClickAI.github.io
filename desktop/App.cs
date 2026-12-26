@@ -31,6 +31,8 @@ namespace PreClick {
         private readonly Notices notices;
         private readonly Assistant assistant;
         private readonly UpdatePreference updatePreference;
+        private bool downloading;
+        private string pendingInstaller;
         private readonly DispatcherTimer daily = new DispatcherTimer { Interval = TimeSpan.FromDays(1) };
         private readonly System.Threading.CancellationTokenSource lifetime = new System.Threading.CancellationTokenSource();
         private Version offered;
@@ -97,22 +99,28 @@ namespace PreClick {
             daily.Tick += delegate { if (auto.IsChecked == true) CheckForUpdate(false); };
             Control<Button>("ReviewUpdate").Content = "Download update";
             Control<Button>("ReviewUpdate").Click += async delegate {
-                if (offered == null) return;
+                if (offered == null || downloading) return;
+                downloading = true;
                 var version = offered;
                 var updateButton = Control<Button>("ReviewUpdate");
                 updateButton.IsEnabled = false;
                 updateButton.Content = "Downloading…";
+                Control<TextBlock>("UpdateStatus").Text = "Downloading and verifying version " + version + "…";
                 try {
                     string installer = await Updates.Download(version, lifetime.Token);
                     if (lifetime.IsCancellationRequested) return;
                     if (MessageBox.Show(View, "Download verified. Close VexScan and open the Windows installer now?", "VexScan update", MessageBoxButton.YesNo) == MessageBoxResult.Yes) {
-                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(installer) { UseShellExecute = true });
-                        System.Windows.Application.Current.Shutdown();
+                        pendingInstaller = installer;
+                        View.Close();
+                    } else {
+                        try { Directory.Delete(Path.GetDirectoryName(installer), true); } catch { }
                     }
                 } catch (Exception) {
                     if (!lifetime.IsCancellationRequested)
                         MessageBox.Show(View, "Update could not be downloaded or verified. Please try again later.", "VexScan update");
                 } finally {
+                    downloading = false;
+                    if (!lifetime.IsCancellationRequested && pendingInstaller == null) ShowUpdate(version, true);
                     updateButton.Content = "Download update";
                     updateButton.IsEnabled = true;
                 }
@@ -154,7 +162,7 @@ namespace PreClick {
                 tray.ShowBalloonTip(6000, "PreClick AI update available", "Open PreClick to review version " + latest + ".", Forms.ToolTipIcon.Info);
         }
         private async void CheckForUpdate(bool manual) {
-            if (checking || lifetime.IsCancellationRequested) return;
+            if (checking || downloading || lifetime.IsCancellationRequested) return;
             var button = Control<Button>("UpdateCheck");
             checking = true;
             button.Content = "Checking…";
@@ -265,6 +273,7 @@ namespace PreClick {
         }
         [STAThread]
         public static void Main(string[] args) {
+            string installer = null;
             bool first;
             bool minimized = Array.IndexOf(args, "--minimized") >= 0;
             using (var mutex = new System.Threading.Mutex(true, @"Local\PreClickAI_Downloads_v1", out first)) {
@@ -272,7 +281,14 @@ namespace PreClick {
                 var startup = new StartPreference(Environment.GetFolderPath(Environment.SpecialFolder.Startup),
                     Assembly.GetExecutingAssembly().Location);
                 string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PreClick AI");
-                using (var app = new MonitorWindow(Downloads(), startup, new UpdatePreference(config), new AiSettings(config))) app.Run(minimized);
+                using (var app = new MonitorWindow(Downloads(), startup, new UpdatePreference(config), new AiSettings(config))) {
+                    app.Run(minimized);
+                    installer = app.pendingInstaller;
+                }
+            }
+            if (installer != null) {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(installer) { UseShellExecute = true }); }
+                catch { MessageBox.Show("Could not open the installer. Reopen VexScan and try again.", "VexScan update"); }
             }
         }
     }
