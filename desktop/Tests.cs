@@ -105,7 +105,7 @@ namespace PreClick {
                 app.ShowUpdate(new Version(Updates.Current.Major,Updates.Current.Minor+1,0), false);
                 Expect(((Button)app.View.FindName("ReviewUpdate")).Visibility == Visibility.Visible, "Stable update has a release link");
                 app.Start();
-                Expect(((TextBlock)app.View.FindName("State")).Text=="Watching Downloads", "Start");
+                Expect(((TextBlock)app.View.FindName("State")).Text=="Monitoring downloads", "Start");
                 app.Add(item ?? Checks.Describe("sample.txt",sample,1,false));
                 app.Add(risk);
                 Render(app,"build/monitor-light.png",false);
