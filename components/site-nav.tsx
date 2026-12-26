@@ -14,7 +14,7 @@ export function AppLink(props: ComponentPropsWithoutRef<"a"> & { href:string }) 
 }
 
 const pages = [
-  ["radar","Scam Radar",Radar], ["shield","Shield",Shield], ["academy","Academy",GraduationCap],
+  ["ask","Ask VexScan",CircleHelp], ["radar","Scam Radar",Radar], ["shield","Shield",Shield], ["academy","Academy",GraduationCap],
   ["trust","Trust Center",BookOpenCheck], ["download","Download",Download],
 ] as const;
 function pageHref(route:string) {
@@ -35,6 +35,7 @@ export function SiteNav({ current }: { current: "check" | "history" | typeof pag
         {current === "check" ?
           <AppLink className="home-download" href={pageHref("download")}><Download />Download</AppLink> :
           pages.map(([route,name]) => <AppLink key={route} className="section-link" href={pageHref(route)} aria-current={current === route ? "page" : undefined}>{name}</AppLink>)}
+        {current === "check" && <AppLink className="section-link" href="/ask/">Ask VexScan</AppLink>}
         <button className="guide-button" type="button" onClick={() => dialog.current?.showModal()} aria-label="How it works" title="How it works">
           <CircleHelp />{current === "check" && <span>How it works</span>}
         </button>
