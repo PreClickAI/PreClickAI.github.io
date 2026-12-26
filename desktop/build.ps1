@@ -37,5 +37,5 @@ if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "windows-v$appV
 if ($LASTEXITCODE -ne 0) { throw 'Test compile failed' }
 & .\build\Checks.exe
 if ($LASTEXITCODE -ne 0) { throw 'Desktop tests failed' }
-Compress-Archive -LiteralPath 'build/PreClick.exe','desktop/Readme.txt' -DestinationPath 'build/PreClick-Windows.zip' -Force
-Get-FileHash -LiteralPath 'build/PreClick-Windows.zip' -Algorithm SHA256
+Compress-Archive -LiteralPath 'build/PreClick.exe','desktop/Readme.txt' -DestinationPath 'build/VexScan-Windows.zip' -Force
+Get-FileHash -LiteralPath 'build/VexScan-Windows.zip' -Algorithm SHA256
