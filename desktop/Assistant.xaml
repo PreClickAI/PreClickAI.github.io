@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Ask PreClick" Width="535" Height="695" MinWidth="410" MinHeight="420"
+        Title="Ask VexScan" Width="535" Height="695" MinWidth="410" MinHeight="420"
         FontFamily="Segoe UI" FontSize="14" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}"
         WindowStartupLocation="CenterScreen" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Grid>
