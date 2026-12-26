@@ -45,9 +45,14 @@
         <TextBlock Name="AppVersion" VerticalAlignment="Center" Margin="10,5,0,0" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Muted}"/>
       </StackPanel>
     </DockPanel>
-    <ScrollViewer Grid.Row="1" MaxHeight="410" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,20,0,0"><Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20" Padding="21,19">
-      <StackPanel>
-        <DockPanel>
+    <UniformGrid Grid.Row="1" Columns="4" Margin="0,20,0,16">
+      <Button Name="NavOverview" Content="Overview" Margin="3,0"/>
+      <Button Name="NavActivity" Content="Activity" Margin="3,0"/>
+      <Button Name="NavUpdates" Content="Updates" Margin="3,0"/>
+      <Button Name="NavSettings" Content="Settings" Margin="3,0"/>
+    </UniformGrid>
+    <Grid Grid.Row="3">
+<ScrollViewer Name="OverviewPage" Visibility="Visible" VerticalScrollBarVisibility="Auto"><StackPanel><Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20" Padding="21,19" Margin="0,0,0,12"><StackPanel>        <DockPanel>
           <Button Name="Pause" DockPanel.Dock="Right" MinWidth="98" VerticalAlignment="Center" Foreground="White" Content="Pause">
             <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#3761F0" Offset="0"/><GradientStop Color="#7141E8" Offset="1"/></LinearGradientBrush></Button.Background>
           </Button>
@@ -61,33 +66,12 @@
         </DockPanel>
         <Border Height="1" Background="{DynamicResource Line}" Margin="0,16,0,13"/>
         <TextBlock Name="Hint" Foreground="{DynamicResource Muted}" FontSize="13" Text="New files are checked while this window is open or minimized. Closing it stops monitoring."/>
-        <CheckBox Name="Startup" Foreground="{DynamicResource Ink}" FontSize="14" FontWeight="SemiBold" Margin="0,13,0,0" VerticalContentAlignment="Center" Content="Start minimized when I sign in to Windows"/>
-        <Border Background="{DynamicResource Soft}" CornerRadius="12" Padding="12" Margin="0,14,0,0"><StackPanel><TextBlock Text="SOFTWARE UPDATES" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="0,0,0,8"/><DockPanel>
-          <Button Name="UpdateCheck" DockPanel.Dock="Right" FontSize="14" Padding="18,11" Background="#6845E8" Foreground="White" Content="Check for updates"/>
-          <CheckBox Name="AutoCheck" VerticalAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,8,0" ToolTip="Checks GitHub when VexScan opens and once every 24 hours while running. No files are uploaded.">
-            <TextBlock Text="Check for updates automatically"/>
-          </CheckBox>
-        </DockPanel>
-        <DockPanel Name="UpdatePanel" Visibility="Collapsed" Margin="0,9,0,0" LastChildFill="True">
-          <Button Name="ReviewUpdate" DockPanel.Dock="Right" Content="Download update" Visibility="Collapsed" Margin="8,0,0,0" FontSize="13" Padding="12,8" Foreground="White" Background="#6845E8"/>
-          <TextBlock Name="UpdateStatus" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource Muted}" AutomationProperties.LiveSetting="Polite"/>
-        </DockPanel>
-        </StackPanel></Border>
-        <Border Height="1" Background="{DynamicResource Line}" Margin="0,12,0,10"/>
-        <DockPanel>
-          <Button Name="Assistant" DockPanel.Dock="Right" Padding="15,8" FontSize="13" Content="Ask VexScan" Background="#6845E8" Foreground="White"/>
-          <CheckBox Name="Shortcut" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,0" ToolTip="When pressed, read highlighted text or let me snip a screen area. Nothing is sent automatically.">
-            <TextBlock Text="Enable Ctrl + Alt + P to check text or snip"/>
-          </CheckBox>
-        </DockPanel>
-        <TextBlock Name="ShortcutStatus" Visibility="Collapsed" Foreground="{DynamicResource Alert}" Margin="0,6,0,0" FontSize="13"/>
-      </StackPanel>
-    </Border></ScrollViewer>
-    <DockPanel Grid.Row="2" Margin="2,19,0,12">
+</StackPanel></Border><Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20" Padding="21,19" Margin="0,0,0,12"><StackPanel><TextBlock Text="Quick actions" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,12"/><Button Name="QuickAssistant" Content="Ask VexScan" Background="#6845E8" Foreground="White" HorizontalAlignment="Left"/><TextBlock Text="Review suspicious messages or highlighted text." Margin="0,10,0,0" Foreground="{DynamicResource Muted}"/></StackPanel></Border></StackPanel></ScrollViewer>
+      <DockPanel Name="ActivityPage" Visibility="Collapsed">    <DockPanel DockPanel.Dock="Top" Margin="2,19,0,12">
       <Button Name="Clear" DockPanel.Dock="Right" Content="Clear list" Padding="12,6" FontSize="13"/>
       <TextBlock Name="Title" VerticalAlignment="Center" Text="Recent activity" FontWeight="SemiBold" FontSize="17"/>
     </DockPanel>
-    <Border Grid.Row="3" Background="{DynamicResource Card}" CornerRadius="18" BorderThickness="1" BorderBrush="{DynamicResource Line}" Padding="12,5">
+    <Border  Background="{DynamicResource Card}" CornerRadius="18" BorderThickness="1" BorderBrush="{DynamicResource Line}" Padding="12,5">
       <Grid>
         <StackPanel Name="Empty" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Border Background="{DynamicResource Soft}" CornerRadius="15" Height="48" Width="48" HorizontalAlignment="Center">
@@ -101,6 +85,29 @@
         </ScrollViewer>
       </Grid>
     </Border>
+</DockPanel>
+<ScrollViewer Name="UpdatesPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><StackPanel><Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20" Padding="21,19" Margin="0,0,0,12"><StackPanel><TextBlock Text="Software updates" FontSize="22" FontWeight="Bold"/>        <Border Background="{DynamicResource Soft}" CornerRadius="12" Padding="12" Margin="0,14,0,0"><StackPanel><TextBlock Text="SOFTWARE UPDATES" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="0,0,0,8"/><DockPanel>
+          <Button Name="UpdateCheck" DockPanel.Dock="Right" FontSize="14" Padding="18,11" Background="#6845E8" Foreground="White" Content="Check for updates"/>
+          <CheckBox Name="AutoCheck" VerticalAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,8,0" ToolTip="Checks GitHub when VexScan opens and once every 24 hours while running. No files are uploaded.">
+            <TextBlock Text="Check for updates automatically"/>
+          </CheckBox>
+        </DockPanel>
+        <DockPanel Name="UpdatePanel" Visibility="Collapsed" Margin="0,9,0,0" LastChildFill="True">
+          <Button Name="ReviewUpdate" DockPanel.Dock="Right" Content="Download update" Visibility="Collapsed" Margin="8,0,0,0" FontSize="13" Padding="12,8" Foreground="White" Background="#6845E8"/>
+          <TextBlock Name="UpdateStatus" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource Muted}" AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+        </StackPanel></Border>
+<Button Name="NotesButton" Content="View release notes" HorizontalAlignment="Left" Margin="0,12,0,0"/></StackPanel></Border></StackPanel></ScrollViewer>
+<ScrollViewer Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><StackPanel><Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20" Padding="21,19" Margin="0,0,0,12"><StackPanel><TextBlock Text="Startup and shortcuts" FontSize="22" FontWeight="Bold" Margin="0,0,0,12"/>        <CheckBox Name="Startup" Foreground="{DynamicResource Ink}" FontSize="14" FontWeight="SemiBold" Margin="0,13,0,0" VerticalContentAlignment="Center" Content="Start minimized when I sign in to Windows"/>
+        <DockPanel>
+          <Button Name="Assistant" DockPanel.Dock="Right" Padding="15,8" FontSize="13" Content="Ask VexScan" Background="#6845E8" Foreground="White"/>
+          <CheckBox Name="Shortcut" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,8,0" ToolTip="When pressed, read highlighted text or let me snip a screen area. Nothing is sent automatically.">
+            <TextBlock Text="Enable Ctrl + Alt + P to check text or snip"/>
+          </CheckBox>
+        </DockPanel>
+        <TextBlock Name="ShortcutStatus" Visibility="Collapsed" Foreground="{DynamicResource Alert}" Margin="0,6,0,0" FontSize="13"/>
+</StackPanel></Border></StackPanel></ScrollViewer>
+    </Grid>
     <TextBlock Grid.Row="4" Margin="4,16,4,0" FontSize="12.5" Foreground="{DynamicResource Muted}" Text="VexScan checks names and headers, and asks Windows to scan files up to 32 MiB when available. It cannot block downloads or guarantee safety. Keep your antivirus enabled."/>
   </Grid>
 </Window>
