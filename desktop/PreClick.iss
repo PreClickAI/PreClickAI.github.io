@@ -1,26 +1,26 @@
-#define AppVersion "1.4.1"
+#define AppVersion "1.4.2"
 [Setup]
 AppId=PreClickAI.Windows
-AppName=PreClick AI
+AppName=VexScan
 AppVersion={#AppVersion}
-AppPublisher=PreClick AI
-AppPublisherURL=https://preclickai.github.io/
-AppSupportURL=https://github.com/PreClickAI/PreClickAI.github.io
+AppPublisher=VexScan
+AppPublisherURL=https://vexscan.github.io/
+AppSupportURL=https://github.com/VexScan/vexscan.github.io
 DefaultDirName={localappdata}\Programs\PreClick AI
 PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
-DefaultGroupName=PreClick AI
+DefaultGroupName=VexScan
 WizardStyle=modern dynamic
 WizardSmallImageFile=..\public\mark-192.png
 SetupIconFile=..\build\PreClick.ico
 UninstallDisplayIcon={app}\PreClick.exe
-UninstallDisplayName=PreClick AI
+UninstallDisplayName=VexScan
 AppMutex=Local\PreClickAI_Downloads_v1
 OutputDir=..\build
-OutputBaseFilename=PreClick-Setup
-VersionInfoDescription=PreClick AI Setup
-VersionInfoProductName=PreClick AI
+OutputBaseFilename=VexScan-Setup
+VersionInfoDescription=VexScan Setup
+VersionInfoProductName=VexScan
 VersionInfoVersion={#AppVersion}.0
 Compression=lzma2
 SolidCompression=yes
@@ -42,7 +42,7 @@ Name: "{userdesktop}\PreClick AI"; Filename: "{app}\PreClick.exe"; Tasks: deskto
 Name: "{userstartup}\PreClick AI"; Filename: "{app}\PreClick.exe"; Parameters: "--minimized"; Tasks: signIn; Check: NoStartupLink
 
 [Run]
-Filename: "{app}\PreClick.exe"; Description: "Open PreClick AI and check new downloads"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\PreClick.exe"; Description: "Open VexScan and check new downloads"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: files; Name: "{localappdata}\PreClick AI\workers-ai.bin"
