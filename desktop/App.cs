@@ -173,7 +173,7 @@ namespace PreClick {
             var later = new Button { Content = "Close", Padding = new Thickness(18,10,18,10), Margin = new Thickness(0,0,8,0), IsCancel = true };
             later.Click += delegate { popup.Close(); };
             actions.Children.Add(later);
-            var install = new Button { Content = offered == null ? "Check for updates" : "Download update", Padding = new Thickness(18,10,18,10), Background = ColorOf("#5144D6"), Foreground = Brushes.White, IsEnabled = !downloading };
+            var install = new Button { Content = offered == null ? "Check for updates" : "Download update", Padding = new Thickness(18,10,18,10), Background = ColorOf("#6845E8"), Foreground = Brushes.White, IsEnabled = !downloading };
             install.Click += delegate {
                 popup.Close();
                 if (offered == null) CheckForUpdate(true);
@@ -210,15 +210,19 @@ namespace PreClick {
             var button = Control<Button>("UpdateCheck");
             checking = true;
             button.Content = "Checking…";
+            if (manual) {
+                Control<DockPanel>("UpdatePanel").Visibility = Visibility.Visible;
+                Control<TextBlock>("UpdateStatus").Text = "Connecting to the release service…";
+            }
             button.IsEnabled = false;
             try {
                 var latest = await Updates.Latest(lifetime.Token);
                 if (!lifetime.IsCancellationRequested && (manual || Control<CheckBox>("AutoCheck").IsChecked == true))
                     ShowUpdate(latest, manual);
-            } catch (Exception) {
+            } catch (Exception error) {
                 if (manual && !lifetime.IsCancellationRequested) {
                     Control<DockPanel>("UpdatePanel").Visibility = Visibility.Visible;
-                    Control<TextBlock>("UpdateStatus").Text = offered == null ? "Couldn’t reach the release service. Try again later."
+                    Control<TextBlock>("UpdateStatus").Text = offered == null ? "Update check failed (" + error.GetBaseException().GetType().Name + "). Try again or open the web app."
                         : "Couldn’t refresh. Last known update was version " + offered + ".";
                 }
             } finally {
@@ -254,7 +258,7 @@ namespace PreClick {
                         if (session == generation) notices.Checking(name);
                     }));
                 });
-                SetState("Watching Downloads", "Pause", "#16B88B",
+                SetState("Monitoring downloads", "Pause", "#16B88B",
                     "Checks new files in this folder while open or minimized. Closing the window stops monitoring.");
             } catch {
                 SetState("Folder unavailable", "Retry", "#F59536", "Check that your Downloads folder exists and is accessible.");
