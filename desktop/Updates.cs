@@ -59,7 +59,11 @@ namespace PreClick {
                 client.Timeout = TimeSpan.FromMinutes(5);
                 client.MaxResponseContentBufferSize = 512 * 1024;
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("VexScan-Updater");
-                var data = await client.GetByteArrayAsync(Api).ConfigureAwait(false);
+                byte[] data;
+                using (var metadata = await client.GetAsync(Api, cancel).ConfigureAwait(false)) {
+                    metadata.EnsureSuccessStatusCode();
+                    data = await metadata.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                }
                 if (ReadVersion(data) != version) throw new InvalidDataException("Release changed. Check again.");
                 Release release;
                 using (var ms = new MemoryStream(data))
@@ -81,7 +85,7 @@ namespace PreClick {
                                 var location = response.Headers.Location;
                                 if (location == null) throw new InvalidDataException("Missing redirect.");
                                 uri = new Uri(uri, location);
-                                if (uri.Scheme != "https" || (uri.Host != "github.com" && uri.Host != "release-assets.githubusercontent.com" && uri.Host != "objects.githubusercontent.com"))
+                                if (uri.Scheme != "https" || !uri.IsDefaultPort || !String.IsNullOrEmpty(uri.UserInfo) || (uri.Host != "github.com" && uri.Host != "release-assets.githubusercontent.com" && uri.Host != "objects.githubusercontent.com"))
                                     throw new InvalidDataException("Untrusted download host.");
                                 continue;
                             }
