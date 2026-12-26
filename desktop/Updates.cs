@@ -34,6 +34,7 @@ namespace PreClick {
         private class Asset {
             [DataMember(Name="name")] public string Name { get; set; }
             [DataMember(Name="state")] public string State { get; set; }
+            [DataMember(Name="digest")] public string Digest { get; set; }
         }
 
         internal static Version ReadVersion(byte[] data) {
@@ -47,9 +48,70 @@ namespace PreClick {
                 !Regex.IsMatch(release.Tag, @"\Awindows-v[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z") ||
                 !Version.TryParse(release.Tag.Substring("windows-v".Length), out version) ||
                 release.Tag != "windows-v" + version.ToString(3) || release.Assets == null ||
-                !Array.Exists(release.Assets, a => a != null && a.Name == "VexScan-Setup.exe" && a.State == "uploaded"))
+                !Array.Exists(release.Assets, a => a != null && (a.Name == "VexScan-Setup.exe" || a.Name == "PreClick-Setup.exe") && a.State == "uploaded"))
                 throw new InvalidDataException("No stable Windows release found.");
             return version;
+        }
+        // Download only a stable release from our repository and verify GitHub's asset digest.
+        internal static async Task<string> Download(Version version, CancellationToken cancel) {
+            if (version <= Current) throw new InvalidDataException("Not a newer version.");
+            using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })) {
+                client.Timeout = TimeSpan.FromMinutes(5);
+                client.MaxResponseContentBufferSize = 512 * 1024;
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("VexScan-Updater");
+                var data = await client.GetByteArrayAsync(Api).ConfigureAwait(false);
+                if (ReadVersion(data) != version) throw new InvalidDataException("Release changed. Check again.");
+                Release release;
+                using (var ms = new MemoryStream(data))
+                    release = (Release)new DataContractJsonSerializer(typeof(Release)).ReadObject(ms);
+                var asset = Array.Find(release.Assets, a => a != null && a.State == "uploaded" &&
+                    (a.Name == "VexScan-Setup.exe" || a.Name == "PreClick-Setup.exe"));
+                if (asset == null || asset.Digest == null || !Regex.IsMatch(asset.Digest, @"\Asha256:[a-fA-F0-9]{64}\z"))
+                    throw new InvalidDataException("Release has no verified download digest.");
+                var uri = new Uri("https://github.com/VexScan/vexscan.github.io/releases/download/windows-v" + version.ToString(3) + "/" + asset.Name);
+                string folder = Path.Combine(Path.GetTempPath(), "VexScan-update-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(folder);
+                string path = Path.Combine(folder, asset.Name);
+                try {
+                    for (int i = 0; i < 5; i++) {
+                        cancel.ThrowIfCancellationRequested();
+                        using (var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false)) {
+                            int status = (int)response.StatusCode;
+                            if (status >= 300 && status < 400) {
+                                var location = response.Headers.Location;
+                                if (location == null) throw new InvalidDataException("Missing redirect.");
+                                uri = new Uri(uri, location);
+                                if (uri.Scheme != "https" || (uri.Host != "github.com" && uri.Host != "release-assets.githubusercontent.com" && uri.Host != "objects.githubusercontent.com"))
+                                    throw new InvalidDataException("Untrusted download host.");
+                                continue;
+                            }
+                            response.EnsureSuccessStatusCode();
+                            using (var input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                            using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                            using (var sha = System.Security.Cryptography.SHA256.Create()) {
+                                byte[] buffer = new byte[65536];
+                                long total = 0;
+                                int count;
+                                while ((count = await input.ReadAsync(buffer, 0, buffer.Length, cancel).ConfigureAwait(false)) != 0) {
+                                    total += count;
+                                    if (total > 200L * 1024 * 1024) throw new InvalidDataException("Installer too large.");
+                                    sha.TransformBlock(buffer, 0, count, buffer, 0);
+                                    await output.WriteAsync(buffer, 0, count, cancel).ConfigureAwait(false);
+                                }
+                                sha.TransformFinalBlock(new byte[0], 0, 0);
+                                string digest = "sha256:" + BitConverter.ToString(sha.Hash).Replace("-", "").ToLowerInvariant();
+                                if (!String.Equals(digest, asset.Digest, StringComparison.OrdinalIgnoreCase))
+                                    throw new InvalidDataException("Installer checksum mismatch.");
+                            }
+                            return path;
+                        }
+                    }
+                    throw new InvalidDataException("Too many redirects.");
+                } catch {
+                    try { Directory.Delete(folder, true); } catch { }
+                    throw;
+                }
+            }
         }
         internal static string ReviewPage(Version version) {
             return ReleaseRoot + version.ToString(3);
