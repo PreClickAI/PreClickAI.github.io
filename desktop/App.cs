@@ -98,7 +98,14 @@ namespace PreClick {
                 else daily.Stop();
             };
             Control<Button>("UpdateCheck").Click += delegate { CheckForUpdate(true); };
-            Control<Button>("UpdateCenter").Click += delegate { OpenUpdateCenter(); };
+            Control<Button>("UpdateCenter").Click += delegate { Navigate("Updates"); };
+            Control<Button>("NotesButton").Click += delegate { OpenUpdateCenter(); };
+            Control<Button>("QuickAssistant").Click += delegate { Control<Button>("Assistant").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); };
+            foreach (string section in new[] { "Overview", "Activity", "Updates", "Settings" }) {
+                string target = section;
+                Control<Button>("Nav" + target).Click += delegate { Navigate(target); };
+            }
+            Navigate("Overview");
             daily.Tick += delegate { if (auto.IsChecked == true) CheckForUpdate(false); };
             Control<Button>("ReviewUpdate").Content = "Download update";
             Control<Button>("ReviewUpdate").Click += async delegate {
@@ -151,6 +158,15 @@ namespace PreClick {
                 catch { MessageBox.Show(View, "Visit https://vexscan.github.io/ in your browser.", "VexScan"); }
             };
             SystemEvents.UserPreferenceChanged += ThemeChanged;
+        }
+        private void Navigate(string section) {
+            foreach (string name in new[] { "Overview", "Activity", "Updates", "Settings" }) {
+                bool selected = name == section;
+                Control<FrameworkElement>(name + "Page").Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
+                var nav = Control<Button>("Nav" + name);
+                if (selected) { nav.Background = ColorOf("#6845E8"); nav.Foreground = Brushes.White; }
+                else { nav.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "Soft"); nav.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "Accent"); }
+            }
         }
         private void OpenUpdateCenter() {
             if (!View.IsLoaded || View.WindowState == WindowState.Minimized) return;
