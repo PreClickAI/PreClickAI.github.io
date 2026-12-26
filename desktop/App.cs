@@ -99,6 +99,10 @@ namespace PreClick {
             };
             Control<Button>("UpdateCheck").Click += delegate { CheckForUpdate(true); };
             Control<Button>("UpdateCenter").Click += delegate { Navigate("Updates"); };
+            Control<Button>("ManualRelease").Click += delegate {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/VexScan/vexscan.github.io/releases/latest") { UseShellExecute = true }); }
+                catch { MessageBox.Show(View, "Open the VexScan GitHub releases page in your browser.", "VexScan"); }
+            };
             Control<Button>("NotesButton").Click += delegate { OpenUpdateCenter(); };
             Control<Button>("HistoryButton").Click += async delegate {
                 var button = Control<Button>("HistoryButton");
@@ -120,13 +124,23 @@ namespace PreClick {
             Control<Button>("ReviewUpdate").Click += async delegate {
                 if (offered == null || downloading) return;
                 downloading = true;
+                Navigate("Updates");
+                var bar = Control<ProgressBar>("UpdateProgress");
+                bar.Visibility = Visibility.Visible;
+                bar.IsIndeterminate = true;
+                bar.Value = 0;
                 var version = offered;
                 var updateButton = Control<Button>("ReviewUpdate");
                 updateButton.IsEnabled = false;
                 updateButton.Content = "Downloading…";
                 Control<TextBlock>("UpdateStatus").Text = "Downloading and verifying version " + version + "…";
                 try {
-                    string installer = await Updates.Download(version, lifetime.Token);
+                    string installer = await Updates.Download(version, lifetime.Token, new Progress<int>(percent => {
+                        if (!downloading || lifetime.IsCancellationRequested) return;
+                        bar.IsIndeterminate = percent < 0;
+                        if (percent >= 0) bar.Value = percent;
+                        Control<TextBlock>("UpdateStatus").Text = percent == 100 ? "Download verified." : percent < 0 ? "Downloading update…" : "Downloading update… " + percent + "%";
+                    }));
                     if (lifetime.IsCancellationRequested) return;
                     if (MessageBox.Show(View, "Download verified. Close VexScan and open the Windows installer now?", "VexScan update", MessageBoxButton.YesNo) == MessageBoxResult.Yes) {
                         pendingInstaller = installer;
@@ -139,6 +153,7 @@ namespace PreClick {
                         MessageBox.Show(View, "Update could not be downloaded or verified. Please try again later.", "VexScan update");
                 } finally {
                     downloading = false;
+                    bar.Visibility = Visibility.Collapsed;
                     if (!lifetime.IsCancellationRequested && pendingInstaller == null) ShowUpdate(version, false);
                     updateButton.Content = "Download update";
                     updateButton.IsEnabled = true;
@@ -247,7 +262,7 @@ namespace PreClick {
             } catch (Exception error) {
                 if (manual && !lifetime.IsCancellationRequested) {
                     Control<DockPanel>("UpdatePanel").Visibility = Visibility.Visible;
-                    Control<TextBlock>("UpdateStatus").Text = offered == null ? "Update check failed (" + error.GetBaseException().GetType().Name + "). Try again or open the web app."
+                    Control<TextBlock>("UpdateStatus").Text = offered == null ? "Update check failed (" + error.GetBaseException().GetType().Name + "). " + (error is System.Net.Http.HttpRequestException ? error.Message : "Try again or use the manual release page.")
                         : "Couldn’t refresh. Last known update was version " + offered + ".";
                 }
             } finally {
