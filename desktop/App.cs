@@ -32,6 +32,8 @@ namespace PreClick {
         private readonly Assistant assistant;
         private readonly UpdatePreference updatePreference;
         private bool downloading;
+        private Window updateWindow;
+        private Version notifiedVersion;
         private string pendingInstaller;
         private readonly DispatcherTimer daily = new DispatcherTimer { Interval = TimeSpan.FromDays(1) };
         private readonly System.Threading.CancellationTokenSource lifetime = new System.Threading.CancellationTokenSource();
@@ -96,6 +98,7 @@ namespace PreClick {
                 else daily.Stop();
             };
             Control<Button>("UpdateCheck").Click += delegate { CheckForUpdate(true); };
+            Control<Button>("UpdateCenter").Click += delegate { OpenUpdateCenter(); };
             daily.Tick += delegate { if (auto.IsChecked == true) CheckForUpdate(false); };
             Control<Button>("ReviewUpdate").Content = "Download update";
             Control<Button>("ReviewUpdate").Click += async delegate {
@@ -120,7 +123,7 @@ namespace PreClick {
                         MessageBox.Show(View, "Update could not be downloaded or verified. Please try again later.", "VexScan update");
                 } finally {
                     downloading = false;
-                    if (!lifetime.IsCancellationRequested && pendingInstaller == null) ShowUpdate(version, true);
+                    if (!lifetime.IsCancellationRequested && pendingInstaller == null) ShowUpdate(version, false);
                     updateButton.Content = "Download update";
                     updateButton.IsEnabled = true;
                 }
@@ -149,6 +152,43 @@ namespace PreClick {
             };
             SystemEvents.UserPreferenceChanged += ThemeChanged;
         }
+        private void OpenUpdateCenter() {
+            if (!View.IsLoaded || View.WindowState == WindowState.Minimized) return;
+            if (updateWindow != null) { updateWindow.Activate(); return; }
+            var popup = new Window { Owner = View, Title = "VexScan · Updates", Width = 510, Height = 480,
+                MinWidth = 390, MinHeight = 350, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Background = (Brush)View.Resources["Canvas"], Foreground = (Brush)View.Resources["Ink"],
+                FontFamily = View.FontFamily, ShowInTaskbar = false };
+            updateWindow = popup;
+            var root = new DockPanel { Margin = new Thickness(24), LastChildFill = true };
+            var top = new StackPanel();
+            DockPanel.SetDock(top, Dock.Top);
+            root.Children.Add(top);
+            top.Children.Add(new TextBlock { Text = "SOFTWARE UPDATES", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = (Brush)View.Resources["Accent"] });
+            top.Children.Add(new TextBlock { Text = offered == null ? "Updates center" : "A new version is available", FontSize = 25, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,8) });
+            top.Children.Add(new TextBlock { Text = "Installed: v" + Updates.Current + (offered == null ? "" : "    →    Available: v" + offered), Foreground = (Brush)View.Resources["Muted"], Margin = new Thickness(0,0,0,18) });
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0,18,0,0) };
+            DockPanel.SetDock(actions, Dock.Bottom);
+            root.Children.Add(actions);
+            var later = new Button { Content = "Close", Padding = new Thickness(18,10,18,10), Margin = new Thickness(0,0,8,0), IsCancel = true };
+            later.Click += delegate { popup.Close(); };
+            actions.Children.Add(later);
+            var install = new Button { Content = offered == null ? "Check for updates" : "Download update", Padding = new Thickness(18,10,18,10), Background = ColorOf("#5144D6"), Foreground = Brushes.White, IsEnabled = !downloading };
+            install.Click += delegate {
+                popup.Close();
+                if (offered == null) CheckForUpdate(true);
+                else Control<Button>("ReviewUpdate").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            };
+            actions.Children.Add(install);
+            var notes = new StackPanel();
+            notes.Children.Add(new TextBlock { Text = "What's new", FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,10) });
+            notes.Children.Add(new TextBlock { Text = Updates.LatestNotes ?? "Check for updates to load the latest release notes.", TextWrapping = TextWrapping.Wrap, Foreground = (Brush)View.Resources["Muted"] });
+            var card = new Border { Background = (Brush)View.Resources["Card"], BorderBrush = (Brush)View.Resources["Line"], BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(16), Child = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = notes } };
+            root.Children.Add(card);
+            popup.Content = root;
+            popup.Closed += delegate { updateWindow = null; };
+            popup.Show();
+        }
         internal void ShowUpdate(Version latest, bool manual) {
             bool fresh = latest > Updates.Current;
             bool notify = fresh && latest != offered;
@@ -158,6 +198,10 @@ namespace PreClick {
             Control<TextBlock>("UpdateStatus").Text = fresh
                 ? "Version " + latest + " is available. Download the update directly here."
                 : "You’re up to date. Installed version " + Updates.Current + ".";
+            if (fresh && View.IsLoaded && View.WindowState != WindowState.Minimized && (manual || (notify && notifiedVersion != latest))) {
+                notifiedVersion = latest;
+                OpenUpdateCenter();
+            }
             if (notify && tray.Visible && View.WindowState == WindowState.Minimized)
                 tray.ShowBalloonTip(6000, "VexScan update available", "Open VexScan to review version " + latest + ".", Forms.ToolTipIcon.Info);
         }
