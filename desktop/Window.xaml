@@ -67,8 +67,8 @@
           </CheckBox>
         </DockPanel>
         <DockPanel Name="UpdatePanel" Visibility="Collapsed" Margin="0,9,0,0" LastChildFill="True">
-          <Button Name="ReviewUpdate" DockPanel.Dock="Right" Content="View release  ↗" Visibility="Collapsed" Margin="8,0,0,0" FontSize="13" Padding="12,8" Foreground="White" Background="#4D50DC"/>
-          <TextBlock Name="UpdateStatus" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource Muted}" AutomationProperties.LiveSetting="Polite"/>
+          <Button Name="ReviewUpdate" DockPanel.Dock="Right" Content="Download update" Visibility="Collapsed" Margin="8,0,0,0" FontSize="13" Padding="12,8" Foreground="White" Background="#4D50DC"/>
+          <TextBlock Name="UpdateStatus" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource Muted}" AutomationProperties.LiveSetting="Polite"/>
         </DockPanel>
         <Border Height="1" Background="{DynamicResource Line}" Margin="0,12,0,10"/>
         <DockPanel>
