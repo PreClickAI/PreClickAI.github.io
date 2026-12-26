@@ -17,7 +17,7 @@ if ($LASTEXITCODE -ne 0) { throw "Setup compile failed" }
 $testDir = Join-Path $env:RUNNER_TEMP 'PreClick-Installer-Test'
 $startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'PreClick AI.lnk'
 if (Test-Path -LiteralPath $startup) { throw "Unexpected pre-existing startup item" }
-$check = Start-Process -FilePath 'build\PreClick-Setup.exe' -WindowStyle Hidden -Wait -PassThru -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/CURRENTUSER',('/DIR="{0}"' -f $testDir))
+$check = Start-Process -FilePath 'build\VexScan-Setup.exe' -WindowStyle Hidden -Wait -PassThru -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/CURRENTUSER',('/DIR="{0}"' -f $testDir))
 if ($check.ExitCode -ne 0) { throw "Installer test failed" }
 $target = Join-Path $testDir 'PreClick.exe'
 if ((Get-FileHash -LiteralPath $target).Hash -ne (Get-FileHash -LiteralPath 'build\PreClick.exe').Hash) { throw "Installed app differs from the tested app" }
@@ -25,4 +25,4 @@ if (Test-Path -LiteralPath $startup) { throw "Startup must default to off" }
 $uninstall = Start-Process -FilePath (Join-Path $testDir 'unins000.exe') -WindowStyle Hidden -Wait -PassThru -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
 if ($uninstall.ExitCode -ne 0 -or (Test-Path -LiteralPath $target)) { throw "Uninstall test failed" }
 Write-Output 'Install, binary comparison, startup defaults and uninstall passed.'
-Get-FileHash -LiteralPath 'build\PreClick-Setup.exe'
+Get-FileHash -LiteralPath 'build\VexScan-Setup.exe'
