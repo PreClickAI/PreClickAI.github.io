@@ -38,7 +38,8 @@ namespace PreClick {
             const string sampleRelease = "{\"tag_name\":\"windows-v1.10.0\",\"prerelease\":false,\"draft\":false,\"assets\":[{\"name\":\"PreClick-Setup.exe\",\"state\":\"uploaded\"}]}";
             var latest = Updates.ReadVersion(System.Text.Encoding.UTF8.GetBytes(sampleRelease));
             Expect(latest > new Version("1.2.0") && latest == new Version("1.10.0"), "Numeric release version comparison");
-            Expect(Updates.ReviewPage(latest) == "https://github.com/PreClickAI/PreClickAI.github.io/releases/tag/windows-v1.10.0", "Release page is restricted to PreClick AI");
+            Expect(Updates.ReviewPage(latest) == "https://github.com/VexScan/vexscan.github.io/releases/tag/windows-v1.10.0", "Release page is restricted to VexScan");
+            Expect(Updates.ReadVersion(System.Text.Encoding.UTF8.GetBytes(sampleRelease.Replace("PreClick-Setup.exe", "VexScan-Setup.exe"))) == latest, "Renamed installer is accepted");
             foreach (var invalid in new[] { sampleRelease.Replace("false","true"), sampleRelease.Replace("uploaded","pending"),
                 sampleRelease.Replace("1.10.0","1.10.0-beta"), sampleRelease.Replace("1.10.0","../other"), sampleRelease.Replace("Setup","Other") }) {
                 bool rejected = false;
