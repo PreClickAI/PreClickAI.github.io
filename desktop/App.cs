@@ -100,6 +100,15 @@ namespace PreClick {
             Control<Button>("UpdateCheck").Click += delegate { CheckForUpdate(true); };
             Control<Button>("UpdateCenter").Click += delegate { Navigate("Updates"); };
             Control<Button>("NotesButton").Click += delegate { OpenUpdateCenter(); };
+            Control<Button>("HistoryButton").Click += async delegate {
+                var button = Control<Button>("HistoryButton");
+                var log = Control<TextBlock>("HistoryText");
+                button.IsEnabled = false;
+                log.Text = "Loading release history…";
+                try { log.Text = await Updates.History(lifetime.Token); }
+                catch (Exception) { if (!lifetime.IsCancellationRequested) log.Text = "Could not load release history. Try again."; }
+                finally { button.IsEnabled = true; }
+            };
             Control<Button>("QuickAssistant").Click += delegate { Control<Button>("Assistant").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); };
             foreach (string section in new[] { "Overview", "Activity", "Updates", "Settings" }) {
                 string target = section;
@@ -180,13 +189,13 @@ namespace PreClick {
             var top = new StackPanel();
             DockPanel.SetDock(top, Dock.Top);
             root.Children.Add(top);
-            top.Children.Add(new TextBlock { Text = "SOFTWARE UPDATES", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = (Brush)View.Resources["Accent"] });
+            top.Children.Add(new TextBlock { Text = "VEXSCAN  /  SOFTWARE UPDATES", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = (Brush)View.Resources["Accent"] });
             top.Children.Add(new TextBlock { Text = offered == null ? "Updates center" : "A new version is available", FontSize = 25, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,8) });
             top.Children.Add(new TextBlock { Text = "Installed: v" + Updates.Current + (offered == null ? "" : "    →    Available: v" + offered), Foreground = (Brush)View.Resources["Muted"], Margin = new Thickness(0,0,0,18) });
             var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0,18,0,0) };
             DockPanel.SetDock(actions, Dock.Bottom);
             root.Children.Add(actions);
-            var later = new Button { Content = "Close", Padding = new Thickness(18,10,18,10), Margin = new Thickness(0,0,8,0), IsCancel = true };
+            var later = new Button { Content = offered == null ? "Close" : "Remind me later", Padding = new Thickness(18,10,18,10), Margin = new Thickness(0,0,8,0), IsCancel = true };
             later.Click += delegate { popup.Close(); };
             actions.Children.Add(later);
             var install = new Button { Content = offered == null ? "Check for updates" : "Download update", Padding = new Thickness(18,10,18,10), Background = ColorOf("#6845E8"), Foreground = Brushes.White, IsEnabled = !downloading };
