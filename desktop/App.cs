@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -32,6 +33,7 @@ namespace PreClick {
         private readonly Assistant assistant;
         private readonly UpdatePreference updatePreference;
         private bool downloading;
+        private int sessionChecks, sessionWarnings;
         private Window updateWindow;
         private Version notifiedVersion;
         private string pendingInstaller;
@@ -113,6 +115,7 @@ namespace PreClick {
                 catch (Exception) { if (!lifetime.IsCancellationRequested) log.Text = "Could not load release history. Try again."; }
                 finally { button.IsEnabled = true; }
             };
+            Control<Button>("QuickActivity").Click += delegate { Navigate("Activity"); };
             Control<Button>("QuickAssistant").Click += delegate { Control<Button>("Assistant").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); };
             foreach (string section in new[] { "Overview", "Activity", "Updates", "Settings" }) {
                 string target = section;
@@ -325,6 +328,10 @@ namespace PreClick {
                 FontSize = 13, Margin = new Thickness(0,4,0,0) };
             detail.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
             item.Children.Add(detail);
+            sessionChecks++;
+            if (f.Warning) sessionWarnings++;
+            Control<TextBlock>("SessionChecks").Text = sessionChecks.ToString();
+            Control<TextBlock>("SessionWarnings").Text = sessionWarnings.ToString();
             rows.Children.Insert(0,item);
             if (rows.Children.Count > 50) rows.Children.RemoveAt(50);
         }
