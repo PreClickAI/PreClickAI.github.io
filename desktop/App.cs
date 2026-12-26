@@ -95,11 +95,27 @@ namespace PreClick {
             };
             Control<Button>("UpdateCheck").Click += delegate { CheckForUpdate(true); };
             daily.Tick += delegate { if (auto.IsChecked == true) CheckForUpdate(false); };
-            Control<Button>("ReviewUpdate").Click += delegate {
+            Control<Button>("ReviewUpdate").Content = "Download update";
+            Control<Button>("ReviewUpdate").Click += async delegate {
                 if (offered == null) return;
-                string uri = Updates.ReviewPage(offered);
-                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri) { UseShellExecute = true }); }
-                catch { MessageBox.Show(View, "Open " + uri + " in a browser to review this release.", "PreClick AI"); }
+                var version = offered;
+                var updateButton = Control<Button>("ReviewUpdate");
+                updateButton.IsEnabled = false;
+                updateButton.Content = "Downloading…";
+                try {
+                    string installer = await Updates.Download(version, lifetime.Token);
+                    if (lifetime.IsCancellationRequested) return;
+                    if (MessageBox.Show(View, "Download verified. Close VexScan and open the Windows installer now?", "VexScan update", MessageBoxButton.YesNo) == MessageBoxResult.Yes) {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(installer) { UseShellExecute = true });
+                        System.Windows.Application.Current.Shutdown();
+                    }
+                } catch (Exception) {
+                    if (!lifetime.IsCancellationRequested)
+                        MessageBox.Show(View, "Update could not be downloaded or verified. Please try again later.", "VexScan update");
+                } finally {
+                    updateButton.Content = "Download update";
+                    updateButton.IsEnabled = true;
+                }
             };
             rows = Control<StackPanel>("Results");
             Control<TextBlock>("Folder").Text = dir ?? "Downloads folder unavailable";
@@ -132,7 +148,7 @@ namespace PreClick {
             Control<DockPanel>("UpdatePanel").Visibility = fresh || manual ? Visibility.Visible : Visibility.Collapsed;
             Control<Button>("ReviewUpdate").Visibility = fresh ? Visibility.Visible : Visibility.Collapsed;
             Control<TextBlock>("UpdateStatus").Text = fresh
-                ? "Version " + latest + " is available. Close PreClick before running the new installer."
+                ? "Version " + latest + " is available. Download the update directly here."
                 : "You’re up to date. Installed version " + Updates.Current + ".";
             if (notify && tray.Visible && View.WindowState == WindowState.Minimized)
                 tray.ShowBalloonTip(6000, "PreClick AI update available", "Open PreClick to review version " + latest + ".", Forms.ToolTipIcon.Info);
