@@ -11,8 +11,8 @@ using System.Threading.Tasks;
 
 [assembly: AssemblyTitle("VexScan")]
 [assembly: AssemblyProduct("VexScan")]
-[assembly: AssemblyVersion("1.4.4.0")]
-[assembly: AssemblyFileVersion("1.4.4.0")]
+[assembly: AssemblyVersion("1.4.5.0")]
+[assembly: AssemblyFileVersion("1.4.5.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace PreClick {
@@ -25,6 +25,7 @@ namespace PreClick {
         // Parse only the fields we need. The response can never supply a URL or command to run.
         [DataContract]
         private class Release {
+            [DataMember(Name="published_at")] public string Published { get; set; }
             [DataMember(Name="body")] public string Body { get; set; }
             [DataMember(Name="tag_name", IsRequired=true)] public string Tag { get; set; }
             [DataMember(Name="draft", IsRequired=true)] public bool Draft { get; set; }
@@ -54,11 +55,11 @@ namespace PreClick {
             return version;
         }
         // Download only a stable release from our repository and verify GitHub's asset digest.
-        internal static async Task<string> Download(Version version, CancellationToken cancel) {
+        internal static async Task<string> Download(Version version, CancellationToken cancel, IProgress<int> progress = null) {
             if (version <= Current) throw new InvalidDataException("Not a newer version.");
-            using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })) {
+            using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate })) {
                 client.Timeout = TimeSpan.FromMinutes(5);
-                client.MaxResponseContentBufferSize = 512 * 1024;
+                client.MaxResponseContentBufferSize = 4 * 1024 * 1024;
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("VexScan-Updater");
                 byte[] data;
                 using (var metadata = await client.GetAsync(Api, cancel).ConfigureAwait(false)) {
@@ -96,10 +97,14 @@ namespace PreClick {
                             using (var sha = System.Security.Cryptography.SHA256.Create()) {
                                 byte[] buffer = new byte[65536];
                                 long total = 0;
+                                long expected = response.Content.Headers.ContentLength ?? 0;
+                                int lastPercent = -1;
                                 int count;
                                 while ((count = await input.ReadAsync(buffer, 0, buffer.Length, cancel).ConfigureAwait(false)) != 0) {
                                     total += count;
                                     if (total > 200L * 1024 * 1024) throw new InvalidDataException("Installer too large.");
+                                    int percent = expected > 0 ? (int)Math.Min(99, total * 100 / expected) : -1;
+                                    if (progress != null && percent != lastPercent) { progress.Report(percent); lastPercent = percent; }
                                     sha.TransformBlock(buffer, 0, count, buffer, 0);
                                     await output.WriteAsync(buffer, 0, count, cancel).ConfigureAwait(false);
                                 }
@@ -108,6 +113,7 @@ namespace PreClick {
                                 if (!String.Equals(digest, asset.Digest, StringComparison.OrdinalIgnoreCase))
                                     throw new InvalidDataException("Installer checksum mismatch.");
                             }
+                            if (progress != null) progress.Report(100);
                             return path;
                         }
                     }
@@ -121,16 +127,53 @@ namespace PreClick {
         internal static string ReviewPage(Version version) {
             return ReleaseRoot + version.ToString(3);
         }
+        internal static async Task<string> History(CancellationToken cancel) {
+            using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate })) {
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.MaxResponseContentBufferSize = 4 * 1024 * 1024;
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("VexScan-Updates");
+                client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+                using (var response = await client.GetAsync("https://api.github.com/repos/VexScan/vexscan.github.io/releases?per_page=20", cancel).ConfigureAwait(false)) {
+                    response.EnsureSuccessStatusCode();
+                    var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                    Release[] releases;
+                    using (var stream = new MemoryStream(bytes))
+                        releases = (Release[])new DataContractJsonSerializer(typeof(Release[])).ReadObject(stream);
+                    var result = new System.Text.StringBuilder();
+                    foreach (var release in releases ?? new Release[0]) {
+                        Version version;
+                        if (release == null || release.Draft || release.Preview || release.Tag == null ||
+                            !release.Tag.StartsWith("windows-v", StringComparison.Ordinal) ||
+                            !Version.TryParse(release.Tag.Substring(9), out version) || version.Build < 0 ||
+                            release.Tag != "windows-v" + version.ToString(3) || release.Assets == null ||
+                            !Array.Exists(release.Assets, a => a != null && a.State == "uploaded" && (a.Name == "VexScan-Setup.exe" || a.Name == "PreClick-Setup.exe"))) continue;
+                        DateTimeOffset date;
+                        result.AppendLine("VexScan v" + version + (DateTimeOffset.TryParse(release.Published, out date) ? "  |  " + date.ToString("yyyy-MM-dd") : ""));
+                        string notes = release.Body ?? "No release notes provided.";
+                        result.AppendLine(notes.Substring(0, Math.Min(notes.Length, 8000))).AppendLine();
+                    }
+                    return result.Length == 0 ? "No Windows release history found." : result.ToString();
+                }
+            }
+        }
         internal static string LatestNotes { get; private set; }
         internal static async Task<Version> Latest(CancellationToken cancel) {
+            for (int attempt = 0; ; attempt++) {
+                try { return await LatestOnce(cancel).ConfigureAwait(false); }
+                catch (HttpRequestException) { if (attempt >= 1) throw; }
+                catch (TaskCanceledException) { if (attempt >= 1 || cancel.IsCancellationRequested) throw; }
+                await Task.Delay(1000, cancel).ConfigureAwait(false);
+            }
+        }
+        private static async Task<Version> LatestOnce(CancellationToken cancel) {
             // Rely on Windows trust and certificate validation. Never follow a redirect to a different endpoint.
-            using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })) {
+            using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate })) {
                 client.Timeout = TimeSpan.FromSeconds(12);
-                client.MaxResponseContentBufferSize = 512 * 1024;
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("PreClickAI-UpdateCheck");
+                client.MaxResponseContentBufferSize = 4 * 1024 * 1024;
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("VexScan-UpdateCheck");
                 client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
                 using (var response = await client.GetAsync(Api, cancel).ConfigureAwait(false)) {
-                    if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException("GitHub unavailable.");
+                    if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException("GitHub returned HTTP " + (int)response.StatusCode + ".");
                     var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
                     var version = ReadVersion(bytes);
                     using (var stream = new MemoryStream(bytes)) {

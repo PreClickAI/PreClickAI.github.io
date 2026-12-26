@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -32,6 +33,7 @@ namespace PreClick {
         private readonly Assistant assistant;
         private readonly UpdatePreference updatePreference;
         private bool downloading;
+        private int sessionChecks, sessionWarnings;
         private Window updateWindow;
         private Version notifiedVersion;
         private string pendingInstaller;
@@ -98,19 +100,50 @@ namespace PreClick {
                 else daily.Stop();
             };
             Control<Button>("UpdateCheck").Click += delegate { CheckForUpdate(true); };
-            Control<Button>("UpdateCenter").Click += delegate { OpenUpdateCenter(); };
+            Control<Button>("UpdateCenter").Click += delegate { Navigate("Updates"); };
+            Control<Button>("ManualRelease").Click += delegate {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/VexScan/vexscan.github.io/releases/latest") { UseShellExecute = true }); }
+                catch { MessageBox.Show(View, "Open the VexScan GitHub releases page in your browser.", "VexScan"); }
+            };
+            Control<Button>("NotesButton").Click += delegate { OpenUpdateCenter(); };
+            Control<Button>("HistoryButton").Click += async delegate {
+                var button = Control<Button>("HistoryButton");
+                var log = Control<TextBlock>("HistoryText");
+                button.IsEnabled = false;
+                log.Text = "Loading release history…";
+                try { log.Text = await Updates.History(lifetime.Token); }
+                catch (Exception) { if (!lifetime.IsCancellationRequested) log.Text = "Could not load release history. Try again."; }
+                finally { button.IsEnabled = true; }
+            };
+            Control<Button>("QuickActivity").Click += delegate { Navigate("Activity"); };
+            Control<Button>("QuickAssistant").Click += delegate { Control<Button>("Assistant").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); };
+            foreach (string section in new[] { "Overview", "Activity", "Updates", "Settings" }) {
+                string target = section;
+                Control<Button>("Nav" + target).Click += delegate { Navigate(target); };
+            }
+            Navigate("Overview");
             daily.Tick += delegate { if (auto.IsChecked == true) CheckForUpdate(false); };
             Control<Button>("ReviewUpdate").Content = "Download update";
             Control<Button>("ReviewUpdate").Click += async delegate {
                 if (offered == null || downloading) return;
                 downloading = true;
+                Navigate("Updates");
+                var bar = Control<ProgressBar>("UpdateProgress");
+                bar.Visibility = Visibility.Visible;
+                bar.IsIndeterminate = true;
+                bar.Value = 0;
                 var version = offered;
                 var updateButton = Control<Button>("ReviewUpdate");
                 updateButton.IsEnabled = false;
                 updateButton.Content = "Downloading…";
                 Control<TextBlock>("UpdateStatus").Text = "Downloading and verifying version " + version + "…";
                 try {
-                    string installer = await Updates.Download(version, lifetime.Token);
+                    string installer = await Updates.Download(version, lifetime.Token, new Progress<int>(percent => {
+                        if (!downloading || lifetime.IsCancellationRequested) return;
+                        bar.IsIndeterminate = percent < 0;
+                        if (percent >= 0) bar.Value = percent;
+                        Control<TextBlock>("UpdateStatus").Text = percent == 100 ? "Download verified." : percent < 0 ? "Downloading update…" : "Downloading update… " + percent + "%";
+                    }));
                     if (lifetime.IsCancellationRequested) return;
                     if (MessageBox.Show(View, "Download verified. Close VexScan and open the Windows installer now?", "VexScan update", MessageBoxButton.YesNo) == MessageBoxResult.Yes) {
                         pendingInstaller = installer;
@@ -123,6 +156,7 @@ namespace PreClick {
                         MessageBox.Show(View, "Update could not be downloaded or verified. Please try again later.", "VexScan update");
                 } finally {
                     downloading = false;
+                    bar.Visibility = Visibility.Collapsed;
                     if (!lifetime.IsCancellationRequested && pendingInstaller == null) ShowUpdate(version, false);
                     updateButton.Content = "Download update";
                     updateButton.IsEnabled = true;
@@ -152,6 +186,15 @@ namespace PreClick {
             };
             SystemEvents.UserPreferenceChanged += ThemeChanged;
         }
+        private void Navigate(string section) {
+            foreach (string name in new[] { "Overview", "Activity", "Updates", "Settings" }) {
+                bool selected = name == section;
+                Control<FrameworkElement>(name + "Page").Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
+                var nav = Control<Button>("Nav" + name);
+                if (selected) { nav.Background = ColorOf("#6845E8"); nav.Foreground = Brushes.White; }
+                else { nav.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "Soft"); nav.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "Accent"); }
+            }
+        }
         private void OpenUpdateCenter() {
             if (!View.IsLoaded || View.WindowState == WindowState.Minimized) return;
             if (updateWindow != null) { updateWindow.Activate(); return; }
@@ -164,13 +207,13 @@ namespace PreClick {
             var top = new StackPanel();
             DockPanel.SetDock(top, Dock.Top);
             root.Children.Add(top);
-            top.Children.Add(new TextBlock { Text = "SOFTWARE UPDATES", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = (Brush)View.Resources["Accent"] });
+            top.Children.Add(new TextBlock { Text = "VEXSCAN  /  SOFTWARE UPDATES", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = (Brush)View.Resources["Accent"] });
             top.Children.Add(new TextBlock { Text = offered == null ? "Updates center" : "A new version is available", FontSize = 25, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,8,0,8) });
             top.Children.Add(new TextBlock { Text = "Installed: v" + Updates.Current + (offered == null ? "" : "    →    Available: v" + offered), Foreground = (Brush)View.Resources["Muted"], Margin = new Thickness(0,0,0,18) });
             var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0,18,0,0) };
             DockPanel.SetDock(actions, Dock.Bottom);
             root.Children.Add(actions);
-            var later = new Button { Content = "Close", Padding = new Thickness(18,10,18,10), Margin = new Thickness(0,0,8,0), IsCancel = true };
+            var later = new Button { Content = offered == null ? "Close" : "Remind me later", Padding = new Thickness(18,10,18,10), Margin = new Thickness(0,0,8,0), IsCancel = true };
             later.Click += delegate { popup.Close(); };
             actions.Children.Add(later);
             var install = new Button { Content = offered == null ? "Check for updates" : "Download update", Padding = new Thickness(18,10,18,10), Background = ColorOf("#6845E8"), Foreground = Brushes.White, IsEnabled = !downloading };
@@ -222,7 +265,7 @@ namespace PreClick {
             } catch (Exception error) {
                 if (manual && !lifetime.IsCancellationRequested) {
                     Control<DockPanel>("UpdatePanel").Visibility = Visibility.Visible;
-                    Control<TextBlock>("UpdateStatus").Text = offered == null ? "Update check failed (" + error.GetBaseException().GetType().Name + "). Try again or open the web app."
+                    Control<TextBlock>("UpdateStatus").Text = offered == null ? "Update check failed (" + error.GetBaseException().GetType().Name + "). " + (error is System.Net.Http.HttpRequestException ? error.Message : "Try again or use the manual release page.")
                         : "Couldn’t refresh. Last known update was version " + offered + ".";
                 }
             } finally {
@@ -285,6 +328,10 @@ namespace PreClick {
                 FontSize = 13, Margin = new Thickness(0,4,0,0) };
             detail.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
             item.Children.Add(detail);
+            sessionChecks++;
+            if (f.Warning) sessionWarnings++;
+            Control<TextBlock>("SessionChecks").Text = sessionChecks.ToString();
+            Control<TextBlock>("SessionWarnings").Text = sessionWarnings.ToString();
             rows.Children.Insert(0,item);
             if (rows.Children.Count > 50) rows.Children.RemoveAt(50);
         }

@@ -47,12 +47,12 @@ jobs:
           gh release create "$GITHUB_REF_NAME" VexScan-Setup.exe VexScan-Windows.zip VexScan-Browser.zip --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "VexScan for Windows ${GITHUB_REF_NAME#windows-}" \
             --notes-file - <<'NOTES'
-          **VexScan v1.4.4 — Updates Center**
+          **VexScan v1.4.5 — Dashboard redesign**
 
-          - Cleaner dashboard and dedicated Updates button.
-          - New-version pop-up when the app is visible.
-          - Installed and available version comparison.
-          - Latest release notes displayed inside the app.
+          - Dedicated Overview, Activity, Updates and Settings pages.
+          - Purple update controls and session scan statistics.
+          - Release history with dates and notes.
+          - Connection retries, download progress and official release fallback.
 
           Installed users can check for updates in the app, download the installer and confirm installation. The installer is unsigned; SHA-256 verification checks release integrity, not independent publisher identity. Keep Windows protections enabled.
 
