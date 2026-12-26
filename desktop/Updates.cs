@@ -25,6 +25,7 @@ namespace PreClick {
         // Parse only the fields we need. The response can never supply a URL or command to run.
         [DataContract]
         private class Release {
+            [DataMember(Name="body")] public string Body { get; set; }
             [DataMember(Name="tag_name", IsRequired=true)] public string Tag { get; set; }
             [DataMember(Name="draft", IsRequired=true)] public bool Draft { get; set; }
             [DataMember(Name="prerelease", IsRequired=true)] public bool Preview { get; set; }
@@ -120,6 +121,7 @@ namespace PreClick {
         internal static string ReviewPage(Version version) {
             return ReleaseRoot + version.ToString(3);
         }
+        internal static string LatestNotes { get; private set; }
         internal static async Task<Version> Latest(CancellationToken cancel) {
             // Rely on Windows trust and certificate validation. Never follow a redirect to a different endpoint.
             using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })) {
@@ -130,7 +132,12 @@ namespace PreClick {
                 using (var response = await client.GetAsync(Api, cancel).ConfigureAwait(false)) {
                     if (response.StatusCode != HttpStatusCode.OK) throw new HttpRequestException("GitHub unavailable.");
                     var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-                    return ReadVersion(bytes);
+                    var version = ReadVersion(bytes);
+                    using (var stream = new MemoryStream(bytes)) {
+                        var release = (Release)new DataContractJsonSerializer(typeof(Release)).ReadObject(stream);
+                        LatestNotes = String.IsNullOrWhiteSpace(release.Body) ? "No release notes were provided." : release.Body.Substring(0, Math.Min(release.Body.Length, 16000));
+                    }
+                    return version;
                 }
             }
         }
