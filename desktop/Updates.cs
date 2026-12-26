@@ -25,6 +25,7 @@ namespace PreClick {
         // Parse only the fields we need. The response can never supply a URL or command to run.
         [DataContract]
         private class Release {
+            [DataMember(Name="published_at")] public string Published { get; set; }
             [DataMember(Name="body")] public string Body { get; set; }
             [DataMember(Name="tag_name", IsRequired=true)] public string Tag { get; set; }
             [DataMember(Name="draft", IsRequired=true)] public bool Draft { get; set; }
@@ -120,6 +121,35 @@ namespace PreClick {
         }
         internal static string ReviewPage(Version version) {
             return ReleaseRoot + version.ToString(3);
+        }
+        internal static async Task<string> History(CancellationToken cancel) {
+            using (var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })) {
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.MaxResponseContentBufferSize = 4 * 1024 * 1024;
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("VexScan-Updates");
+                client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+                using (var response = await client.GetAsync("https://api.github.com/repos/VexScan/vexscan.github.io/releases?per_page=20", cancel).ConfigureAwait(false)) {
+                    response.EnsureSuccessStatusCode();
+                    var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                    Release[] releases;
+                    using (var stream = new MemoryStream(bytes))
+                        releases = (Release[])new DataContractJsonSerializer(typeof(Release[])).ReadObject(stream);
+                    var result = new System.Text.StringBuilder();
+                    foreach (var release in releases ?? new Release[0]) {
+                        Version version;
+                        if (release == null || release.Draft || release.Preview || release.Tag == null ||
+                            !release.Tag.StartsWith("windows-v", StringComparison.Ordinal) ||
+                            !Version.TryParse(release.Tag.Substring(9), out version) || version.Build < 0 ||
+                            release.Tag != "windows-v" + version.ToString(3) || release.Assets == null ||
+                            !Array.Exists(release.Assets, a => a != null && a.State == "uploaded" && (a.Name == "VexScan-Setup.exe" || a.Name == "PreClick-Setup.exe"))) continue;
+                        DateTimeOffset date;
+                        result.AppendLine("VexScan v" + version + (DateTimeOffset.TryParse(release.Published, out date) ? "  |  " + date.ToString("yyyy-MM-dd") : ""));
+                        string notes = release.Body ?? "No release notes provided.";
+                        result.AppendLine(notes.Substring(0, Math.Min(notes.Length, 8000))).AppendLine();
+                    }
+                    return result.Length == 0 ? "No Windows release history found." : result.ToString();
+                }
+            }
         }
         internal static string LatestNotes { get; private set; }
         internal static async Task<Version> Latest(CancellationToken cancel) {
