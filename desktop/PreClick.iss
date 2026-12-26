@@ -1,4 +1,4 @@
-#define AppVersion "1.4.4"
+#define AppVersion "1.4.5"
 [Setup]
 AppId=PreClickAI.Windows
 AppName=VexScan
